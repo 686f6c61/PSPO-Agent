@@ -12,7 +12,7 @@ PLUGIN_ROOT = os.path.join(os.path.dirname(__file__), "..")
 
 
 def read_file(rel_path):
-    with open(os.path.join(PLUGIN_ROOT, rel_path)) as f:
+    with open(os.path.join(PLUGIN_ROOT, rel_path), encoding="utf-8") as f:
         return f.read()
 
 
@@ -20,45 +20,19 @@ def read_file(rel_path):
 # Colores de agentes
 # ---------------------------------------------------------------------------
 
-class TestAgentColors(unittest.TestCase):
-    """Cada agente debe tener un color distinto en el frontmatter."""
+class TestAgentFrontmatter(unittest.TestCase):
+    """Los agentes declaran maxTurns y no usan el campo color ignorado."""
 
-    EXPECTED_COLORS = {
-        "product-owner": "blue",
-        "requirement-analyst": "cyan",
-        "publisher": "green",
-        "sprint-planner": "orange",
-        "culture-guardian": "pink",
-    }
-
-    def test_all_agents_have_color(self):
-        for agent_name, expected_color in self.EXPECTED_COLORS.items():
-            files = [f for f in os.listdir(os.path.join(PLUGIN_ROOT, "agents"))
-                     if f.endswith(".md")]
-            found = False
-            for f in files:
-                content = read_file(f"agents/{f}")
-                name_match = re.search(r"^name:\s*(.+)$", content, re.MULTILINE)
-                if name_match and name_match.group(1).strip() == agent_name:
-                    color_match = re.search(r"^color:\s*(.+)$", content, re.MULTILINE)
-                    self.assertIsNotNone(color_match,
-                                        f"Agente {agent_name} no tiene campo color")
-                    self.assertEqual(color_match.group(1).strip(), expected_color,
-                                     f"Agente {agent_name} tiene color incorrecto")
-                    found = True
-                    break
-            self.assertTrue(found, f"Agente {agent_name} no encontrado")
-
-    def test_no_duplicate_colors(self):
-        colors = []
+    def test_agents_have_max_turns_and_no_color(self):
         for f in os.listdir(os.path.join(PLUGIN_ROOT, "agents")):
-            if f.endswith(".md"):
-                content = read_file(f"agents/{f}")
-                color_match = re.search(r"^color:\s*(.+)$", content, re.MULTILINE)
-                if color_match:
-                    colors.append(color_match.group(1).strip())
-        self.assertEqual(len(colors), len(set(colors)),
-                         f"Colores duplicados: {colors}")
+            if not f.endswith(".md"):
+                continue
+            content = read_file(f"agents/{f}")
+            self.assertRegex(content, r"(?m)^maxTurns:\s*\d+$", f"{f} no declara maxTurns")
+            self.assertNotRegex(content, r"(?m)^color:\s*", f"{f} no debe declarar color")
+            self.assertNotIn("permissionMode:", content)
+            self.assertNotIn("mcpServers:", content)
+            self.assertNotRegex(content.split("---", 2)[1], r"(?m)^hooks:")
 
 
 # ---------------------------------------------------------------------------
@@ -92,7 +66,12 @@ class TestPublishFlow(unittest.TestCase):
     """El publish debe crear tarjeta, adjuntar .md y anadir DoD."""
 
     def setUp(self):
-        self.content = read_file("skills/publish/SKILL.md")
+        self.content = (
+            read_file("skills/publish/SKILL.md")
+            + read_file("skills/publish/notion.md")
+            + read_file("skills/publish/github.md")
+            + read_file("skills/publish/trello.md")
+        )
 
     def test_creates_card(self):
         self.assertIn("create-cards", self.content)
@@ -189,7 +168,7 @@ class TestPublishFlow(unittest.TestCase):
                       "Publish debe permitir solo el fallback oficial controlado")
         self.assertIn("`.pspo-agent/runtime/notion-fallback.sh`", self.content,
                       "Publish debe contemplar el fallback oficial de Notion")
-        self.assertIn("puedes usar `Task` con `publisher`", self.content,
+        self.assertIn("puede delegarse en el agente `publisher` mediante `Agent`", self.content,
                       "Publish debe seguir documentando la via con publisher en modo interactivo")
         self.assertIn("trello-fallback.py", self.content,
                       "Publish debe documentar el fallback oficial controlado")
@@ -359,17 +338,16 @@ class TestAutopilotGuardrails(unittest.TestCase):
 
     def setUp(self):
         self.skill = read_file("skills/autopilot/SKILL.md")
-        self.command = read_file("commands/autopilot.md")
 
     def test_uses_default_inbox_when_arguments_missing(self):
-        self.assertIn("Si `$ARGUMENTS` esta vacio", self.command,
-                      "El comando autopilot debe resolver el caso sin argumentos")
-        self.assertIn(".pspo-agent/inbox", self.command,
-                      "El comando autopilot debe usar .pspo-agent/inbox por defecto")
+        self.assertIn("Si `$ARGUMENTS` esta vacio", self.skill,
+                      "La skill autopilot debe resolver el caso sin argumentos")
+        self.assertIn(".pspo-agent/inbox", self.skill,
+                      "La skill autopilot debe usar .pspo-agent/inbox por defecto")
 
     def test_forbids_reading_local_settings_to_discover_input(self):
-        self.assertIn("No preguntes por la ruta ni leas `.claude/settings.local.json`", self.command,
-                      "El comando autopilot no debe inspeccionar settings.local para deducir la inbox")
+        self.assertIn("No preguntes por la ruta ni leas `.claude/settings.local.json`", self.skill,
+                      "La skill autopilot no debe inspeccionar settings.local para deducir la inbox")
         self.assertIn("NO leas `.claude/settings.local.json`", self.skill,
                       "La skill autopilot no debe inspeccionar settings.local")
 
@@ -578,7 +556,12 @@ class TestOnboardingAskUserQuestion(unittest.TestCase):
     """Onboarding debe usar AskUserQuestion y no (s/n)."""
 
     def setUp(self):
-        self.content = read_file("skills/onboarding/SKILL.md")
+        self.content = (
+            read_file("skills/onboarding/SKILL.md")
+            + read_file("skills/onboarding/notion.md")
+            + read_file("skills/onboarding/github.md")
+            + read_file("skills/onboarding/trello.md")
+        )
 
     def test_uses_ask_user_question(self):
         self.assertIn("AskUserQuestion", self.content)
@@ -605,7 +588,7 @@ class TestOnboardingAskUserQuestion(unittest.TestCase):
         self.assertIn(".pspo-agent/runtime/notion-fallback.sh env-status --pretty", self.content)
         self.assertIn("publish-provider.py", self.content)
         self.assertIn("las **primeras llamadas validas**", self.content)
-        self.assertIn("allowed-tools: Write, Edit, Bash, Task, AskUserQuestion", self.content)
+        self.assertIn("allowed-tools: Write, Edit, Bash, Agent, AskUserQuestion", self.content)
 
     def test_autopilot_board_creation_rule_exists(self):
         self.assertIn("NO hagas esta pregunta", self.content)
@@ -637,7 +620,7 @@ class TestHooksConfig(unittest.TestCase):
 
     def setUp(self):
         import json
-        with open(os.path.join(PLUGIN_ROOT, "hooks", "hooks.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
             self.hooks = json.load(f)
 
     def test_bash_hook_exists(self):
@@ -652,8 +635,8 @@ class TestHooksConfig(unittest.TestCase):
 
     def test_read_hook_exists(self):
         matchers = [h["matcher"] for h in self.hooks["hooks"]["PreToolUse"]]
-        self.assertIn("Read", matchers,
-                       "No hay hook PreToolUse para Read sensible")
+        self.assertIn("Read|Grep|Edit", matchers,
+                       "No hay hook PreToolUse para Read/Grep/Edit sensible")
 
     def test_glob_hook_exists(self):
         matchers = [h["matcher"] for h in self.hooks["hooks"]["PreToolUse"]]
@@ -677,7 +660,7 @@ class TestHooksConfig(unittest.TestCase):
 
     def test_agent_hook_exists(self):
         matchers = [h["matcher"] for h in self.hooks["hooks"]["PreToolUse"]]
-        self.assertIn("Agent", matchers,
+        self.assertIn("Agent|Task", matchers,
                       "No hay hook PreToolUse para Agent en autopilot")
 
     def test_skill_hook_exists(self):
@@ -687,7 +670,7 @@ class TestHooksConfig(unittest.TestCase):
 
     def test_task_hook_exists(self):
         matchers = [h["matcher"] for h in self.hooks["hooks"]["PreToolUse"]]
-        self.assertIn("Task", matchers,
+        self.assertIn("Agent|Task", matchers,
                       "No hay hook PreToolUse para Task en autopilot")
 
     def test_trello_mcp_hook_exists(self):
@@ -710,12 +693,12 @@ class TestHooksConfig(unittest.TestCase):
                          "Script block-trello-bash.sh no existe")
 
     def test_warn_sensitive_read_script_exists(self):
-        path = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "warn-sensitive-read.sh")
+        path = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "warn-sensitive-read.py")
         self.assertTrue(os.path.exists(path),
-                        "Script warn-sensitive-read.sh no existe")
+                        "Script warn-sensitive-read.py no existe")
 
     def test_warn_sensitive_read_mentions_both_official_wrappers(self):
-        content = read_file("hooks/scripts/warn-sensitive-read.sh")
+        content = read_file("hooks/scripts/warn-sensitive-read.py")
         self.assertIn(".pspo-agent/runtime/trello-fallback.sh env-status --pretty", content)
         self.assertIn(".pspo-agent/runtime/notion-fallback.sh env-status --pretty", content)
         self.assertIn(".pspo-agent/runtime/github-fallback.sh env-status --pretty", content)
@@ -929,7 +912,7 @@ class TestSettingsContent(unittest.TestCase):
 
     def setUp(self):
         import json
-        with open(os.path.join(PLUGIN_ROOT, "settings.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, "config/defaults.json"), encoding="utf-8") as f:
             self.settings = json.load(f)
         self.defaults = self.settings["defaults"]
 

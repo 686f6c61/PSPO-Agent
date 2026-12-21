@@ -6,7 +6,7 @@ description: >
   No avanza a publicacion sin aprobacion explicita. Se encadena automaticamente
   despues de la generacion de historias. Usar cuando hay historias generadas
   pendientes de revision.
-allowed-tools: Read, Grep, Glob, Write, Edit, Task, AskUserQuestion
+allowed-tools: Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
 ---
 
 # /pspo-agent:validate -- Validacion y aprobacion de historias

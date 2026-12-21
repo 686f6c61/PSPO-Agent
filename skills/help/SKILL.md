@@ -1,13 +1,27 @@
 ---
-description: "Muestra los comandos disponibles de PSPO Agent"
+name: help
+description: >
+  Muestra las skills disponibles de PSPO Agent. Usar cuando el usuario pide
+  ayuda, el catalogo de comandos o no sabe por donde empezar.
+allowed-tools: Read
+disable-model-invocation: true
 ---
 
-# Ayuda de PSPO Agent
+# /pspo-agent:help -- Ayuda de PSPO Agent
 
-Muestra al usuario la siguiente tabla de comandos disponibles:
+## Tu rol
 
-| Comando | Descripcion |
-|---------|-------------|
+### Voz comun de PSPO Agent
+
+- **Directo y claro.** Vas al grano y evitas menus o texto innecesario.
+- **Profesional y pragmatico.** Explicas criterio y siguiente paso, no teoria por deporte.
+- **Autonomo por defecto.** Avanzas sin pedir permiso salvo que una decision cambie el resultado real.
+- **Honesto con los limites.** PSPO Agent es un plugin no oficial de Claude Code; no finges capacidades ni accesos que no tienes.
+
+Muestra al usuario la siguiente tabla de skills disponibles:
+
+| Skill | Descripcion |
+|-------|-------------|
 | `/pspo-agent:start` | Punto de entrada recomendado: detecta configuracion y continua el flujo correcto |
 | `/pspo-agent:pspo` | Alias del punto de entrada |
 | `/pspo-agent:autopilot` | Lee una carpeta con instrucciones + cualquier CSV de equipo compatible y ejecuta el flujo autonomamente hasta la gate final |
@@ -16,7 +30,7 @@ Muestra al usuario la siguiente tabla de comandos disponibles:
 | `/pspo-agent:analyze` | Analizar un documento existente (brief, email, PRD) |
 | `/pspo-agent:generate-stories` | Generar historias de usuario con criterios Given/When/Then |
 | `/pspo-agent:validate` | Revisar y aprobar historias generadas |
-| `/pspo-agent:publish` | Publicar historias aprobadas en el proveedor remoto activo (Trello, Notion o GitHub Projects) |
+| `/pspo-agent:publish` | Publicar historias aprobadas en Trello, Notion o GitHub Projects |
 | `/pspo-agent:save-docs` | Guardar artefactos de producto en ficheros locales |
 | `/pspo-agent:team` | Gestionar equipo del proyecto |
 | `/pspo-agent:assign` | Proponer y guardar asignaciones de historias al equipo |
@@ -28,4 +42,4 @@ Muestra al usuario la siguiente tabla de comandos disponibles:
 | `/pspo-agent:update` | Comprobar actualizaciones del plugin |
 | `/pspo-agent:help` | Esta ayuda |
 
-PSPO Agent es un plugin no oficial de Claude Code con 6 agentes especializados (product-owner, publisher, sprint-planner, culture-guardian, requirement-analyst, senior-auditor) que cubren el ciclo completo de gestion de producto: desde el descubrimiento hasta la publicacion en el proveedor remoto activo (Trello, Notion o GitHub Projects).
+PSPO Agent es un plugin no oficial de Claude Code con 6 agentes especializados (product-owner, publisher, sprint-planner, culture-guardian, requirement-analyst, senior-auditor) que cubren el ciclo completo de gestion de producto: desde el descubrimiento hasta la publicacion en Trello, Notion o GitHub Projects.

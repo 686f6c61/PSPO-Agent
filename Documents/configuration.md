@@ -29,7 +29,7 @@ El desinstalador:
 
 Archivo principal:
 
-- [`../settings.json`](../settings.json)
+- [`../config/defaults.json`](../config/defaults.json)
 
 Secciones activas:
 
@@ -202,6 +202,17 @@ Notas:
 - el hook de seguridad bloquea lectura cruda de `.env`
 - la selección del proveedor no se guarda en `.env`; vive en `.pspo-agent/runtime/publish-provider.json`
 
+## userConfig y modo headless
+
+`plugin.json` declara `userConfig.headless` como opción no secreta. Las credenciales
+siguen leyéndose de `.env` y de `os.environ`. Para ejecución programática:
+
+```bash
+PSPO_HEADLESS=1
+```
+
+o `/pspo-agent:autopilot --headless`. En ese modo no se usa `AskUserQuestion`.
+
 ## MCP
 
 Archivo de registro MCP:
@@ -214,8 +225,8 @@ Contrato actual:
 {
   "mcpServers": {
     "trello-client": {
-      "command": "python3",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/servers/trello-mcp-launcher.py"]
+      "command": "${CLAUDE_PLUGIN_ROOT}/servers/run-mcp.cmd",
+      "args": []
     }
   }
 }

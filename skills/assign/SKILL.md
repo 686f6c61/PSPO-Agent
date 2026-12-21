@@ -5,7 +5,7 @@ description: >
   carga, especialidad y capacidad real en equipos que trabajan con agentes. El
   resultado se persiste en docs/asignaciones.md y en los metadatos de cada HU.
   Usar cuando el usuario pide asignar historias o repartir el trabajo del equipo.
-allowed-tools: Read, Grep, Glob, Write, Edit, Task, AskUserQuestion
+allowed-tools: Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
 ---
 
 # /pspo-agent:assign -- Asignacion operativa de historias

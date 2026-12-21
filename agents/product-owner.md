@@ -6,7 +6,7 @@ description: >
   criterios de aceptacion en formato Given/When/Then, y priorizacion de backlog.
   Usar cuando se necesite trabajo de producto: descubrimiento, historias, validacion.
 model: inherit
-color: blue
+maxTurns: 40
 tools: Read, Grep, Glob, Write, Edit, AskUserQuestion
 ---
 

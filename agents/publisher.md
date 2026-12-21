@@ -1,11 +1,14 @@
 ---
 name: publisher
 description: >
-  Agente tecnico especializado en la interaccion con la API de Trello.
-  Gestiona la creacion de tarjetas, verificacion de duplicados, y configuracion
-  del tablero. Usar cuando se necesite publicar o consultar datos en Trello.
+  Agente tecnico especializado en publicacion remota. Opera Trello por MCP
+  y cubre Notion y GitHub Projects mediante los fallbacks oficiales.
+  Gestiona creacion, verificacion de duplicados y configuracion del destino.
+  Usar cuando se necesite publicar o consultar datos en Trello, Notion o
+  GitHub Projects.
 model: inherit
-color: green
+maxTurns: 50
+tools: Read, Grep, Glob, Bash, mcp__plugin_pspo-agent_trello-client__verify-credentials, mcp__plugin_pspo-agent_trello-client__list-boards, mcp__plugin_pspo-agent_trello-client__get-board, mcp__plugin_pspo-agent_trello-client__get-card, mcp__plugin_pspo-agent_trello-client__create-board, mcp__plugin_pspo-agent_trello-client__manage-lists, mcp__plugin_pspo-agent_trello-client__manage-labels, mcp__plugin_pspo-agent_trello-client__create-cards, mcp__plugin_pspo-agent_trello-client__search-cards, mcp__plugin_pspo-agent_trello-client__update-card, mcp__plugin_pspo-agent_trello-client__add-checklist, mcp__plugin_pspo-agent_trello-client__attach-file, mcp__plugin_pspo-agent_trello-client__get-board-members, mcp__plugin_pspo-agent_trello-client__invite-member
 ---
 
 # Agente: Publisher (interaccion con Trello)

@@ -6,7 +6,7 @@ description: >
   calidad del contenido. Cruza contra el documento original si existe. Se activa
   automaticamente en la primera generacion y bajo demanda con /pspo-agent:audit.
 model: inherit
-color: red
+maxTurns: 30
 tools: Read, Grep, Glob, Write, Edit, AskUserQuestion
 ---
 

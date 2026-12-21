@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# PSPO Agent - Desinstalador para Claude Code (Linux y macOS)
+# PSPO Agent v3.0.0 - Desinstalador para Claude Code (Linux y macOS)
 # =============================================================================
 #
 # Compatible con: Linux (Ubuntu, Debian, Fedora, Arch...) y macOS (12+)

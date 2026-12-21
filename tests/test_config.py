@@ -13,7 +13,7 @@ PLUGIN_ROOT = os.path.join(os.path.dirname(__file__), "..")
 class TestPluginJson(unittest.TestCase):
 
     def setUp(self):
-        with open(os.path.join(PLUGIN_ROOT, ".claude-plugin", "plugin.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
             self.plugin = json.load(f)
 
     def test_all_skills_exist(self):
@@ -46,12 +46,12 @@ class TestPluginJson(unittest.TestCase):
                          "plugin.json no debe tener campo 'hooks' - se carga automaticamente")
 
     def test_required_fields(self):
-        for field in ("name", "version", "description", "mcpServers"):
+        for field in ("name", "version", "description"):
             self.assertIn(field, self.plugin, f"Falta campo: {field}")
 
-    def test_manifest_points_to_plugin_mcp_config(self):
-        self.assertEqual(self.plugin["mcpServers"], "./.mcp.json",
-                         "plugin.json debe apuntar al fichero .mcp.json del plugin")
+    def test_manifest_does_not_declare_mcp_servers(self):
+        self.assertNotIn("mcpServers", self.plugin,
+                         "plugin.json no debe declarar mcpServers: .mcp.json se autodescubre")
 
     def test_manifest_relies_on_autodiscovery(self):
         """commands/skills/agents se autodescubren; el manifiesto no debe listarlos."""
@@ -59,23 +59,25 @@ class TestPluginJson(unittest.TestCase):
             self.assertNotIn(field, self.plugin,
                              f"plugin.json no debe declarar '{field}': se autodescubre")
 
-    def test_start_command_registered(self):
-        self.assertTrue(os.path.exists(os.path.join(PLUGIN_ROOT, "commands", "start.md")))
+    def test_start_skill_registered(self):
+        self.assertTrue(os.path.exists(os.path.join(PLUGIN_ROOT, "skills", "start", "SKILL.md")))
 
-    def test_autopilot_command_registered(self):
-        self.assertTrue(os.path.exists(os.path.join(PLUGIN_ROOT, "commands", "autopilot.md")))
+    def test_autopilot_skill_registered(self):
+        self.assertTrue(os.path.exists(os.path.join(PLUGIN_ROOT, "skills", "autopilot", "SKILL.md")))
 
-    def test_assign_command_registered(self):
-        self.assertTrue(os.path.exists(os.path.join(PLUGIN_ROOT, "commands", "assign.md")))
+    def test_help_and_pspo_skills_registered(self):
+        self.assertTrue(os.path.exists(os.path.join(PLUGIN_ROOT, "skills", "help", "SKILL.md")))
+        self.assertTrue(os.path.exists(os.path.join(PLUGIN_ROOT, "skills", "pspo", "SKILL.md")))
 
-    def test_dependencies_command_registered(self):
-        self.assertTrue(os.path.exists(os.path.join(PLUGIN_ROOT, "commands", "dependencies.md")))
+    def test_commands_directory_removed(self):
+        self.assertFalse(os.path.isdir(os.path.join(PLUGIN_ROOT, "commands")),
+                         "commands/ debe desaparecer: las skills son el entrypoint canonico")
 
     def test_skill_count(self):
         skills_dir = os.path.join(PLUGIN_ROOT, "skills")
         skill_dirs = [d for d in os.listdir(skills_dir)
                       if os.path.isdir(os.path.join(skills_dir, d))]
-        self.assertEqual(len(skill_dirs), 18)
+        self.assertEqual(len(skill_dirs), 20)
 
     def test_agent_count(self):
         agents_dir = os.path.join(PLUGIN_ROOT, "agents")
@@ -86,7 +88,7 @@ class TestPluginJson(unittest.TestCase):
 class TestSettingsJson(unittest.TestCase):
 
     def setUp(self):
-        with open(os.path.join(PLUGIN_ROOT, "settings.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, "config", "defaults.json"), encoding="utf-8") as f:
             self.settings = json.load(f)
         self.defaults = self.settings["defaults"]
 
@@ -146,7 +148,7 @@ class TestSettingsJson(unittest.TestCase):
 class TestMarketplaceJson(unittest.TestCase):
 
     def setUp(self):
-        with open(os.path.join(PLUGIN_ROOT, ".claude-plugin", "marketplace.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, ".claude-plugin", "marketplace.json"), encoding="utf-8") as f:
             self.marketplace = json.load(f)
 
     def test_has_plugins_array(self):
@@ -160,13 +162,13 @@ class TestMarketplaceJson(unittest.TestCase):
 class TestMcpJson(unittest.TestCase):
 
     def setUp(self):
-        with open(os.path.join(PLUGIN_ROOT, ".mcp.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, ".mcp.json"), encoding="utf-8") as f:
             self.mcp = json.load(f)["mcpServers"]
 
     def test_trello_client_uses_python(self):
         srv = self.mcp["trello-client"]
-        self.assertEqual(srv["command"], "python3")
-        self.assertIn("trello-mcp-launcher.py", srv["args"][0])
+        self.assertIn("run-mcp.cmd", srv["command"])
+        self.assertEqual(srv.get("args"), [])
 
     def test_plugin_mcp_file_exists(self):
         path = os.path.join(PLUGIN_ROOT, ".mcp.json")

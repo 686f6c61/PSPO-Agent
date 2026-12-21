@@ -6,9 +6,15 @@ set -euo pipefail
 
 emit_block() {
     local message="$1"
-    echo "BLOCKED" >&2
-    echo "$message" >&2
-    echo "$message"
+    local py="${PY:-}"
+    if [ -z "${py}" ]; then
+        py="$(command -v python3 || command -v python || true)"
+    fi
+    if [ -z "${py}" ]; then
+        echo "BLOCKED: ${message}" >&2
+        exit 1
+    fi
+    "${py}" -c 'import json,sys; print(json.dumps({"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":sys.argv[1]}}, ensure_ascii=False))' "$message"
 }
 
 # Resolver interprete de Python sin depender de 'python3' (en Windows suele ser
@@ -44,4 +50,4 @@ esac
 
 emit_block "En /pspo-agent:autopilot Trello va despues de la fase de producto. Termina primero con Skill(\"pspo-agent:product-phase\") y deja backlog + HU individuales antes de onboarding o publish."
 echo "Tool bloqueada: ${TOOL_NAME}" >&2
-exit 2
+exit 0

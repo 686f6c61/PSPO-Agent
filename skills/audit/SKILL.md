@@ -5,7 +5,7 @@ description: >
   calidad del contenido, HU que faltan y HU que sobran. Cruza contra el
   documento original si existe. Se activa automaticamente en la primera
   generacion. Usar cuando el usuario pide auditar o revisar la calidad del backlog.
-allowed-tools: Read, Grep, Glob, Write, Edit, Task, AskUserQuestion
+allowed-tools: Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
 ---
 
 # /pspo-agent:audit -- Auditoria de historias de usuario

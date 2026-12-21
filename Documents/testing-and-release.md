@@ -8,7 +8,7 @@ Directorio:
 
 Estado actual verificado localmente:
 
-- `514` tests en verde con `uv run --with pytest pytest tests/ -q`
+- suite `unittest` en verde; CI en Linux, macOS y Windows
 
 ## Qué cubre cada archivo
 
@@ -28,6 +28,7 @@ Estado actual verificado localmente:
 | [`../tests/test_autopilot_gate_persistence.py`](../tests/test_autopilot_gate_persistence.py) | persistencia de la gate |
 | [`../tests/test_autopilot_hooks_runtime.py`](../tests/test_autopilot_hooks_runtime.py) | comportamiento real de hooks |
 | [`../tests/test_autopilot_stop.py`](../tests/test_autopilot_stop.py) | bloqueo de stop prematuro |
+| [`../tests/test_v3_structure.py`](../tests/test_v3_structure.py) | manifiestos, skills, hooks y contrato MCP v3 |
 
 ## Comandos habituales
 
@@ -86,7 +87,7 @@ Resultado esperado:
 1. subir versión en:
    - [`../.claude-plugin/plugin.json`](../.claude-plugin/plugin.json)
    - [`../.claude-plugin/marketplace.json`](../.claude-plugin/marketplace.json)
-   - [`../settings.json`](../settings.json) si aplica
+   - [`../config/defaults.json`](../config/defaults.json) si aplica
    - [`../install.sh`](../install.sh)
    - [`../install.ps1`](../install.ps1)
 2. actualizar [`../CHANGELOG.md`](../CHANGELOG.md)

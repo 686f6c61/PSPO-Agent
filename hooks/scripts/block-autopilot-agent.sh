@@ -8,9 +8,15 @@ set -euo pipefail
 
 emit_block() {
     local message="$1"
-    echo "BLOCKED" >&2
-    echo "$message" >&2
-    echo "$message"
+    local py="${PY:-}"
+    if [ -z "${py}" ]; then
+        py="$(command -v python3 || command -v python || true)"
+    fi
+    if [ -z "${py}" ]; then
+        echo "BLOCKED: ${message}" >&2
+        exit 1
+    fi
+    "${py}" -c 'import json,sys; print(json.dumps({"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":sys.argv[1]}}, ensure_ascii=False))' "$message"
 }
 
 # Resolver interprete de Python sin depender de 'python3' (en Windows suele ser
@@ -49,17 +55,17 @@ case "${phase}" in
         if [[ "${active_skill}" == "pspo-agent:onboarding" ]]; then
             if [[ "${provider_needs_choice}" == "1" || -z "${publish_provider}" ]]; then
                 emit_block "En /pspo-agent:onboarding no uses ${TOOL_NAME} para descubrir estado. La ruta valida empieza por trello-fallback/notion-fallback/github-fallback env-status y .pspo-agent/runtime/publish-provider.py."
-                exit 2
+                exit 0
             fi
             if [[ "${publish_provider}" == "notion" || "${publish_provider}" == "github" || "${publish_provider}" == "local" ]]; then
                 emit_block "En /pspo-agent:onboarding con proveedor ${publish_provider} no uses ${TOOL_NAME}. La ruta valida es Bash con notion-fallback.sh o github-fallback.sh o .pspo-agent/runtime/publish-provider.py; no delegues a agentes genericos."
-                exit 2
+                exit 0
             fi
             if [[ "${payload_lower}" == *"publisher"* ]]; then
                 exit 0
             fi
             emit_block "En /pspo-agent:onboarding con proveedor Trello no uses ${TOOL_NAME} genericos ni exploradores. La unica delegacion valida es `Task` con `publisher` para verify-credentials, create-board y configuracion del tablero."
-            exit 2
+            exit 0
         fi
         exit 0
         ;;
@@ -70,36 +76,36 @@ if [[ "${phase}" == "product-phase-active" ]]; then
     echo "Secuencia valida durante product-phase:" >&2
     echo "  Read/Glob puntuales -> Write/Edit de docs/ y runtime" >&2
     echo "  Sin Agent, sin Task y sin volver a la inbox" >&2
-    exit 2
+    exit 0
 fi
 
 if [[ "${phase}" == "product-ready" ]]; then
     if [[ "${gate_status}" == "plan-publish" && "${branch_skill}" == "pspo-agent:onboarding" ]]; then
         if [[ "${provider_needs_choice}" == "1" || -z "${publish_provider}" ]]; then
             emit_block "Durante onboarding desde autopilot primero resuelve el proveedor remoto. No uses ${TOOL_NAME} todavia: la ruta valida es trello-fallback/notion-fallback/github-fallback env-status y .pspo-agent/runtime/publish-provider.py."
-            exit 2
+            exit 0
         fi
         if [[ "${publish_provider}" == "notion" ]]; then
             emit_block "Durante onboarding Notion desde autopilot no uses ${TOOL_NAME}. La ruta valida es notion-fallback.sh verify-credentials -> retrieve-page -> create-project -> save-project-targets."
-            exit 2
+            exit 0
         fi
         if [[ "${publish_provider}" == "github" ]]; then
             emit_block "Durante onboarding GitHub Projects desde autopilot no uses ${TOOL_NAME}. La ruta valida es github-fallback.sh verify-credentials -> create-project -> save-project-targets."
-            exit 2
+            exit 0
         fi
         if [[ "${publish_provider}" == "local" ]]; then
             emit_block "Con proveedor local no uses ${TOOL_NAME} durante onboarding. No hay onboarding remoto: continua con team/assign/dependencies/sprint-plan/publish local."
-            exit 2
+            exit 0
         fi
         if [[ "${payload_lower}" == *"publisher"* && "${payload_lower}" == *"list-boards"* ]]; then
             emit_block "En onboarding desde autopilot no listes tableros ni pidas eleccion al usuario. Usa el agente publisher para create-board con '{nombre_proyecto} - Backlog', luego manage-lists, manage-labels y guardado de TRELLO_BOARD_ID."
-            exit 2
+            exit 0
         fi
         if [[ "${payload_lower}" == *"publisher"* ]]; then
             exit 0
         fi
         emit_block "Durante onboarding Trello desde autopilot no uses ${TOOL_NAME} genericos ni exploradores. La unica delegacion valida es el agente publisher para verify-credentials, create-board y configuracion del tablero."
-        exit 2
+        exit 0
     fi
     exit 0
 fi
@@ -108,6 +114,6 @@ emit_block "En /pspo-agent:autopilot no se permite lanzar ${TOOL_NAME} directame
 echo "Secuencia valida:" >&2
 echo "  pspo-agent:product-phase" >&2
 echo "  -> gate final -> validate o assign/dependencies/sprint-plan/publish" >&2
-exit 2
+exit 0
 
 exit 0

@@ -190,10 +190,14 @@ def bootstrap_context(cwd: str) -> dict[str, object]:
     imported_csv = _import_csv_to_root(cwd, chosen_csv)
     vision_body = _read_text(vision_path) if vision_path else ""
 
-    relative_document = os.path.relpath(document_path, cwd)
-    relative_vision = os.path.relpath(vision_path, cwd) if vision_path else "ninguna"
-    relative_csv = os.path.relpath(chosen_csv, cwd) if chosen_csv else "ninguno"
-    relative_imported_csv = imported_csv or "sin importar"
+    relative_document = os.path.relpath(document_path, cwd).replace("\\", "/")
+    relative_vision = (
+        os.path.relpath(vision_path, cwd).replace("\\", "/") if vision_path else "ninguna"
+    )
+    relative_csv = (
+        os.path.relpath(chosen_csv, cwd).replace("\\", "/") if chosen_csv else "ninguno"
+    )
+    relative_imported_csv = (imported_csv or "sin importar").replace("\\", "/")
     vision_content = vision_body if vision_body else "No se detecto vision de entrada adicional.\n"
     ambiguous_note = (
         "Si hay varios CSV compatibles, se ha elegido uno de forma determinista para no bloquear el carril."
@@ -264,7 +268,7 @@ bootstrap: automatico
             "document_path": relative_document,
             "vision_path": None if not vision_path else relative_vision,
             "csv_path": None if not chosen_csv else relative_csv,
-            "csv_imported_path": imported_csv,
+            "csv_imported_path": None if not imported_csv else imported_csv.replace("\\", "/"),
             "csv_ambiguous": ambiguous_csv,
             "word_count": words,
             "product_mode": product_mode,

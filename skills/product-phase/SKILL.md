@@ -6,6 +6,8 @@ description: >
   backlog, historias individuales y auditoria. Usar solo desde autopilot,
   nunca por peticion directa del usuario.
 allowed-tools: Read, Glob, Write, Edit
+user-invocable: false
+disallowed-tools: AskUserQuestion
 ---
 
 # /pspo-agent:product-phase -- Fase de producto no interactiva

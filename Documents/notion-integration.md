@@ -20,7 +20,7 @@ Estado actual:
 - estado autónomo:
   [`../hooks/scripts/autopilot-guard.py`](../hooks/scripts/autopilot-guard.py)
 - configuración global:
-  [`../settings.json`](../settings.json)
+  [`../config/defaults.json`](../config/defaults.json)
 - ejemplo de credenciales:
   [`../.env.example`](../.env.example)
 - skill de onboarding actual:

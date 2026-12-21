@@ -6,6 +6,7 @@ description: >
   en docs/export/ para facilitar la integracion con otras herramientas.
   Usar cuando el usuario pide exportar el backlog o las historias.
 allowed-tools: Read, Grep, Glob, Write, AskUserQuestion
+disable-model-invocation: true
 ---
 
 # /pspo-agent:export -- Exportar historias de usuario

@@ -1,8 +1,11 @@
 import json
 import os
-import subprocess
+import sys
 import tempfile
 import unittest
+
+sys.path.insert(0, os.path.dirname(__file__))
+from hook_invoke import run_hook
 
 
 PLUGIN_ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -70,13 +73,7 @@ class TestAutopilotGatePersistence(unittest.TestCase):
                 },
             },
         })
-        return subprocess.run(
-            ["python3", HOOK],
-            input=payload,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
+        return run_hook(HOOK, payload)
 
     def test_persists_review_branch(self):
         with self._workspace() as workspace:
@@ -119,13 +116,7 @@ class TestAutopilotGatePersistence(unittest.TestCase):
                     },
                 },
             })
-            result = subprocess.run(
-                ["python3", HOOK],
-                input=payload,
-                text=True,
-                capture_output=True,
-                check=False,
-            )
+            result = run_hook(HOOK, payload)
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
             with open(
                 os.path.join(workspace, ".pspo-agent", "runtime", "final-gate.status"),

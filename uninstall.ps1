@@ -1,5 +1,5 @@
 # =============================================================================
-# PSPO Agent - Desinstalador para Claude Code (Windows)
+# PSPO Agent v3.0.0 - Desinstalador para Claude Code (Windows)
 # =============================================================================
 #
 # Uso:
