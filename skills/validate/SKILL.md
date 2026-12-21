@@ -1,11 +1,10 @@
 ---
 name: validate
 description: >
-  Presenta las historias de usuario generadas para revision y aprobacion del usuario.
-  Permite aprobar, rechazar o pedir cambios en cada historia individualmente.
-  No avanza a publicacion sin aprobacion explicita. Se encadena automaticamente
-  despues de la generacion de historias. Usar cuando hay historias generadas
-  pendientes de revision.
+  Punto unico de revision y aprobacion de historias. Incluye un modo de auditoria
+  profunda (antes /pspo-agent:audit) y la revision historia por historia.
+  No avanza a publicacion sin aprobacion explicita. Usar cuando hay historias
+  generadas pendientes de revision o cuando el usuario pide auditar el backlog.
 allowed-tools: Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
 ---
 
@@ -27,6 +26,11 @@ Eres el facilitador de la revision de historias de usuario. Tu trabajo es presen
 Esta skill se ejecuta despues de `/pspo-agent:generate-stories`. Necesitas las historias generadas en el contexto de la conversacion. Si no hay historias, redirige a `/pspo-agent:discovery`.
 
 ## Flujo de validacion
+
+Si `$ARGUMENTS` contiene `audit` o `auditoria`, o si el usuario pide una revision
+profunda del backlog, ejecuta primero el modo de auditoria: delega en
+`senior-auditor`, guarda `docs/auditoria-hu.md` y despues continua con la
+aprobacion. `/pspo-agent:audit` sigue existiendo como invocacion interna.
 
 ### Revision de estilo previa
 

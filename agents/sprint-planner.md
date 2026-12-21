@@ -6,6 +6,7 @@ description: >
   y evalua la viabilidad de un sprint. Sugiere recortes cuando el sprint
   esta desbordado. Usar para planificacion de sprint y gestion de equipo.
 model: inherit
+memory: project
 maxTurns: 30
 tools: Read, Grep, Glob, Write, Edit, AskUserQuestion
 ---

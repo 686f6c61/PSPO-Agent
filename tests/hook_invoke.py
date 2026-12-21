@@ -15,11 +15,10 @@ def python_cmd(script_path: str) -> list[str]:
 
 
 def hook_cmd(script_path: str) -> list[str]:
-    if script_path.endswith(".py"):
-        return python_cmd(script_path)
+    script_name = os.path.basename(script_path)
     if os.name == "nt":
-        return [RUN_HOOK, os.path.basename(script_path)]
-    return ["bash", script_path]
+        return ["cmd.exe", "/c", RUN_HOOK, script_name]
+    return ["sh", RUN_HOOK, script_name]
 
 
 def run_hook(script_path: str, payload: str, env: dict | None = None) -> subprocess.CompletedProcess:

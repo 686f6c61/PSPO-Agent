@@ -17,19 +17,19 @@ Eventos usados:
 | Evento | Matcher | Script | Función |
 |---|---|---|---|
 | `Stop` | n/a | [`../hooks/scripts/autopilot-stop.py`](../hooks/scripts/autopilot-stop.py) | impide cortar `autopilot` antes de tiempo |
-| `PreToolUse` | `mcp__(plugin_pspo-agent_)?trello-client__.*` | [`../hooks/scripts/block-autopilot-trello.sh`](../hooks/scripts/block-autopilot-trello.sh) | Trello no entra antes de fase de producto |
+| `PreToolUse` | `mcp__(plugin_pspo-agent_)?trello-client__.*` | [`../hooks/scripts/block-autopilot-trello.py`](../hooks/scripts/block-autopilot-trello.py) | Trello no entra antes de fase de producto |
 | `PreToolUse` | `mcp__(plugin_pspo-agent_)?trello-client__.*` | [`../hooks/scripts/check-env.py`](../hooks/scripts/check-env.py) | exige credenciales en entorno o `.env` |
-| `PreToolUse` | `Bash` | [`../hooks/scripts/block-trello-bash.sh`](../hooks/scripts/block-trello-bash.sh) | bloquea Bash/WebFetch no permitidos |
-| `PreToolUse` | `WebFetch` | [`../hooks/scripts/block-trello-bash.sh`](../hooks/scripts/block-trello-bash.sh) | idem para `WebFetch` |
+| `PreToolUse` | `Bash` | [`../hooks/scripts/block-trello-bash.py`](../hooks/scripts/block-trello-bash.py) | bloquea Bash/WebFetch no permitidos |
+| `PreToolUse` | `WebFetch` | [`../hooks/scripts/block-trello-bash.py`](../hooks/scripts/block-trello-bash.py) | idem para `WebFetch` |
 | `PreToolUse` | `Agent\|Task` | [`../hooks/scripts/block-secret-prompt-leak.py`](../hooks/scripts/block-secret-prompt-leak.py) | evita fugas de secretos en prompts |
-| `PreToolUse` | `Agent\|Task` | [`../hooks/scripts/block-autopilot-agent.sh`](../hooks/scripts/block-autopilot-agent.sh) | bloquea delegaciones fuera del carril |
-| `PreToolUse` | `Read\|Grep\|Edit` | [`../hooks/scripts/block-autopilot-drift.sh`](../hooks/scripts/block-autopilot-drift.sh) | evita exploración lateral |
+| `PreToolUse` | `Agent\|Task` | [`../hooks/scripts/block-autopilot-agent.py`](../hooks/scripts/block-autopilot-agent.py) | bloquea delegaciones fuera del carril |
+| `PreToolUse` | `Read\|Grep\|Edit` | [`../hooks/scripts/block-autopilot-drift.py`](../hooks/scripts/block-autopilot-drift.py) | evita exploración lateral |
 | `PreToolUse` | `Read\|Grep\|Edit` | [`../hooks/scripts/warn-sensitive-read.py`](../hooks/scripts/warn-sensitive-read.py) | bloquea `.env` y avisa de lecturas sensibles |
-| `PreToolUse` | `Glob` | [`../hooks/scripts/block-autopilot-drift.sh`](../hooks/scripts/block-autopilot-drift.sh) | evita globs amplios |
-| `PreToolUse` | `ToolSearch` | [`../hooks/scripts/block-autopilot-drift.sh`](../hooks/scripts/block-autopilot-drift.sh) | evita deriva |
-| `PreToolUse` | `TodoWrite` | [`../hooks/scripts/block-autopilot-drift.sh`](../hooks/scripts/block-autopilot-drift.sh) | evita deriva |
+| `PreToolUse` | `Glob` | [`../hooks/scripts/block-autopilot-drift.py`](../hooks/scripts/block-autopilot-drift.py) | evita globs amplios |
+| `PreToolUse` | `ToolSearch` | [`../hooks/scripts/block-autopilot-drift.py`](../hooks/scripts/block-autopilot-drift.py) | evita deriva |
+| `PreToolUse` | `TodoWrite` | [`../hooks/scripts/block-autopilot-drift.py`](../hooks/scripts/block-autopilot-drift.py) | evita deriva |
 | `PreToolUse` | `Skill` | [`../hooks/scripts/persist-active-skill.py`](../hooks/scripts/persist-active-skill.py) | persiste skill activa y wrapper fallback |
-| `PreToolUse` | `Skill` | [`../hooks/scripts/block-autopilot-skill.sh`](../hooks/scripts/block-autopilot-skill.sh) | fuerza el orden de skills |
+| `PreToolUse` | `Skill` | [`../hooks/scripts/block-autopilot-skill.py`](../hooks/scripts/block-autopilot-skill.py) | fuerza el orden de skills |
 | `PreToolUse` | `AskUserQuestion` | [`../hooks/scripts/block-onboarding-credential-reask.py`](../hooks/scripts/block-onboarding-credential-reask.py) | evita volver a pedir credenciales |
 | `PostToolUse` | `AskUserQuestion` | [`../hooks/scripts/persist-autopilot-gate.py`](../hooks/scripts/persist-autopilot-gate.py) | guarda la rama elegida en la gate |
 | `PostToolUse` | `Write\|Edit` | [`../hooks/scripts/check-gitignore.py`](../hooks/scripts/check-gitignore.py) | avisa si `.env` no está en `.gitignore` |
@@ -105,17 +105,17 @@ Responsabilidades:
 
 - bloquea `Stop` hasta que el flujo esté en un punto válido de salida
 - respeta `stop_hook_active` y un límite de reintentos por fase
-- en `PSPO_HEADLESS=1` no exige `AskUserQuestion`
+- en `PSPO_HEADLESS=1` o `CLAUDE_PLUGIN_OPTION_HEADLESS` no exige `AskUserQuestion`
 
 ## Ficheros runtime que miran los hooks
 
 | Fichero | Leído por |
 |---|---|
-| `autopilot-context.md` | `autopilot-guard.py`, `block-autopilot-drift.sh`, `autopilot-stop.py` |
-| `product-phase.status` | `autopilot-guard.py`, `block-autopilot-agent.sh`, `autopilot-stop.py` |
-| `final-gate.status` | `autopilot-guard.py`, `persist-autopilot-gate.py`, `block-autopilot-skill.sh` |
-| `autopilot-branch-skill.status` | `autopilot-guard.py`, `block-autopilot-skill.sh` |
-| `active-skill.status` | `autopilot-guard.py`, `block-trello-bash.sh` |
+| `autopilot-context.md` | `autopilot-guard.py`, `block-autopilot-drift.py`, `autopilot-stop.py` |
+| `product-phase.status` | `autopilot-guard.py`, `block-autopilot-agent.py`, `autopilot-stop.py` |
+| `final-gate.status` | `autopilot-guard.py`, `persist-autopilot-gate.py`, `block-autopilot-skill.py` |
+| `autopilot-branch-skill.status` | `autopilot-guard.py`, `block-autopilot-skill.py` |
+| `active-skill.status` | `autopilot-guard.py`, `block-trello-bash.py` |
 | `publish-provider.json` | `publish-provider.py`, `autopilot-guard.py` |
 
 ## Qué protege el sistema

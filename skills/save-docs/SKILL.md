@@ -6,6 +6,7 @@ description: >
   de todo el trabajo del plugin independientemente del proveedor remoto.
   Usar cuando hay artefactos generados pendientes de persistir en docs/.
 allowed-tools: Read, Grep, Glob, Write, Edit
+user-invocable: false
 ---
 
 # /pspo-agent:save-docs -- Persistencia local de artefactos

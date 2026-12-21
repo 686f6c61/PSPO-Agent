@@ -209,6 +209,7 @@ siguen leyéndose de `.env` y de `os.environ`. Para ejecución programática:
 
 ```bash
 PSPO_HEADLESS=1
+CLAUDE_PLUGIN_OPTION_HEADLESS=true
 ```
 
 o `/pspo-agent:autopilot --headless`. En ese modo no se usa `AskUserQuestion`.

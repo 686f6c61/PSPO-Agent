@@ -6,6 +6,7 @@ description: >
   documento original si existe. Se activa automaticamente en la primera
   generacion. Usar cuando el usuario pide auditar o revisar la calidad del backlog.
 allowed-tools: Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
+user-invocable: false
 ---
 
 # /pspo-agent:audit -- Auditoria de historias de usuario

@@ -2,6 +2,30 @@
 
 > Nota de estado (2026-03-16): este changelog se conserva como historial de releases y se mantiene en orden descendente por versión. Las entradas antiguas describen el comportamiento de cada versión en su momento y pueden mencionar términos ya sustituidos, como `Sprint actual` o `team.csv`. La fuente de verdad del estado actual es `README.md` y `Documents/`.
 
+## [3.1.0] (21/12/2026)
+
+### Plataforma
+
+- Los hooks activos pasan a Python nativo y `hooks/run-hook.cmd` ya no depende de Git Bash.
+- La busqueda de Python prueba `py -3`, `python3` y `python`, y exige 3.10+ para descartar el stub de Microsoft Store.
+- Los hooks de seguridad y autopilot fallan cerrado si no hay un interprete valido.
+
+### Proveedores
+
+- MCP nativo para Notion y GitHub Projects, ademas de Trello, con arranque resiliente, NDJSON y anotaciones.
+- Nuevas tools `get-card-checklists`, `get-sprint-status` y `sync-stories`.
+- `sprint-review` cubre Trello, Notion, GitHub Projects y modo local, leyendo la DoD real cuando el proveedor la expone.
+- Parser compartido de historias y `.env` en `servers/story_parser.py`.
+
+### Flujo de producto
+
+- Catalogo principal mas corto. `start` sigue siendo el punto de entrada.
+- `assign` y `dependencies` se integran como fases de `sprint-plan`.
+- `validate` concentra la revision y la auditoria profunda.
+- Nuevas skills `sync` y `release-notes`.
+- Headless reconoce `CLAUDE_PLUGIN_OPTION_HEADLESS`.
+- `senior-auditor` audita en solo lectura. `product-owner` y `sprint-planner` usan memoria de proyecto.
+
 ## [3.0.0] (21/12/2026)
 
 ### Breaking changes

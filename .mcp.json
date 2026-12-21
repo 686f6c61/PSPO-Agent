@@ -2,7 +2,15 @@
   "mcpServers": {
     "trello-client": {
       "command": "${CLAUDE_PLUGIN_ROOT}/servers/run-mcp.cmd",
-      "args": []
+      "args": ["trello"]
+    },
+    "notion-client": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/servers/run-mcp.cmd",
+      "args": ["notion"]
+    },
+    "github-client": {
+      "command": "${CLAUDE_PLUGIN_ROOT}/servers/run-mcp.cmd",
+      "args": ["github"]
     }
   }
 }

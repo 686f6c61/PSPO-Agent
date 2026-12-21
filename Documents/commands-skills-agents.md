@@ -1,6 +1,6 @@
 # Skills y Agentes
 
-En v3.0.0 las skills son el entrypoint canónico de `/pspo-agent:<nombre>`. El directorio `commands/` se eliminó; `/pspo-agent:help` y `/pspo-agent:pspo` viven ahora como skills.
+En v3.1.0 las skills siguen siendo el entrypoint canónico de `/pspo-agent:<nombre>`. El catalogo principal se reduce: `start` es el punto de entrada, `assign` y `dependencies` son fases de `sprint-plan`, y `validate` concentra la revision. `sync` y `release-notes` son skills nuevas.
 
 ## Skills
 
@@ -28,8 +28,10 @@ Fuente:
 | `sprint-plan` | [`../skills/sprint-plan/SKILL.md`](../skills/sprint-plan/SKILL.md) | `Agent, AskUserQuestion` | DoD, capacidad y sprint |
 | `publish` | [`../skills/publish/SKILL.md`](../skills/publish/SKILL.md) | `Bash, Agent, AskUserQuestion` | publicación en Trello, Notion o GitHub Projects |
 | `sprint-review` | [`../skills/sprint-review/SKILL.md`](../skills/sprint-review/SKILL.md) | `Agent, AskUserQuestion` | revisión de sprint en el proveedor activo |
+| `sync` | [`../skills/sync/SKILL.md`](../skills/sync/SKILL.md) | `Agent, AskUserQuestion` | grooming y re-sincronización idempotente |
+| `release-notes` | [`../skills/release-notes/SKILL.md`](../skills/release-notes/SKILL.md) | `Agent, AskUserQuestion` | resumen de release para stakeholders |
 | `export` | [`../skills/export/SKILL.md`](../skills/export/SKILL.md) | `Read, Grep, Glob, Write, AskUserQuestion` | exportación |
-| `update` | [`../skills/update/SKILL.md`](../skills/update/SKILL.md) | `Read, Grep, Glob, Bash, AskUserQuestion` | comprobar actualizaciones |
+| `update` | [`../skills/update/SKILL.md`](../skills/update/SKILL.md) | `Read, Bash` | delega en `claude plugin update`; no es de catálogo principal |
 
 Las skills `onboarding` y `publish` delegan el detalle de proveedor en `trello.md`, `notion.md` y `github.md`.
 
@@ -45,8 +47,8 @@ Fuente:
 | `requirement-analyst` | [`../agents/requirement-analyst.md`](../agents/requirement-analyst.md) | 40 | análisis de requisitos |
 | `publisher` | [`../agents/publisher.md`](../agents/publisher.md) | 50 | publicación en Trello, Notion y GitHub Projects |
 | `sprint-planner` | [`../agents/sprint-planner.md`](../agents/sprint-planner.md) | 30 | capacidad y sprint |
-| `culture-guardian` | [`../agents/culture-guardian.md`](../agents/culture-guardian.md) | 20 | estilo y calidad del texto; `memory: project` |
-| `senior-auditor` | [`../agents/senior-auditor.md`](../agents/senior-auditor.md) | 30 | auditoría de backlog/HUs |
+| `culture-guardian` | [`../agents/culture-guardian.md`](../agents/culture-guardian.md) | 20 | estilo; modelo `haiku` y `memory: project` |
+| `senior-auditor` | [`../agents/senior-auditor.md`](../agents/senior-auditor.md) | 30 | auditoría de solo lectura |
 
 Los subagentes de plugin no declaran `permissionMode`, `mcpServers` ni `hooks`.
 

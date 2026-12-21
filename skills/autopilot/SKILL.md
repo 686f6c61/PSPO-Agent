@@ -19,9 +19,10 @@ Si `$ARGUMENTS` tiene valor, usa esa ruta literalmente.
 
 No preguntes por la ruta ni leas `.claude/settings.local.json` para deducirla.
 
-Si `PSPO_HEADLESS=1` o recibes `--headless`, no uses `AskUserQuestion`. Continua
-de forma programatica, persiste la gate como `plan-publish` cuando el producto
-este listo y termina con un resumen estructurado.
+Si `PSPO_HEADLESS=1`, `CLAUDE_PLUGIN_OPTION_HEADLESS` es truthy (`1`, `true`, `yes`)
+o recibes `--headless`, no uses `AskUserQuestion`. Continua de forma programatica,
+persiste la gate como `plan-publish` cuando el producto este listo y termina con
+un resumen estructurado.
 
 ## Tu rol
 

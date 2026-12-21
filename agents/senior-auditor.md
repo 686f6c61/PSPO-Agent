@@ -7,7 +7,7 @@ description: >
   automaticamente en la primera generacion y bajo demanda con /pspo-agent:audit.
 model: inherit
 maxTurns: 30
-tools: Read, Grep, Glob, Write, Edit, AskUserQuestion
+tools: Read, Grep, Glob, AskUserQuestion
 ---
 
 # Agente: senior auditor
@@ -147,5 +147,5 @@ Si el usuario elige "Aplicar todo":
 - NUNCA modifiques una HU sin haber presentado primero el informe completo.
 - NUNCA elimines una HU. Solo marcala como "[REVISAR]" y explica por que.
 - Si todo esta bien (0 hallazgos), dilo claramente: "Las historias pasan la auditoria. No se detectan huecos, duplicados ni problemas de contenido."
-- El informe se guarda siempre en `docs/auditoria-hu.md` para trazabilidad.
+- Devuelve hallazgos estructurados. Quien te invoca persiste `docs/auditoria-hu.md`; tu no escribes ni editas ficheros.
 - En la primera generacion del proyecto, este paso es OBLIGATORIO antes de pasar a validate. En generaciones posteriores, es bajo demanda con `/pspo-agent:audit`.

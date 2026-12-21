@@ -18,7 +18,7 @@ $ErrorActionPreference = "Stop"
 
 $Repo = "686f6c61/PSPO-Agent"
 $PluginName = "pspo-agent"
-$Version = "3.0.0"
+$Version = "3.1.0"
 
 # -- Funciones de logging ---------------------------------------------------
 
@@ -28,19 +28,34 @@ function Write-Error { param($msg) Write-Host "x $msg" -ForegroundColor Red }
 
 # -- Verificaciones ---------------------------------------------------------
 
-# Python 3
-$pythonCmd = Get-Command python3 -ErrorAction SilentlyContinue
-if (-not $pythonCmd) {
-    $pythonCmd = Get-Command python -ErrorAction SilentlyContinue
+# Python 3.10+ real. Rechaza el stub vacio de Microsoft Store.
+function Test-PythonInterpreter {
+    param(
+        [string]$Executable,
+        [string[]]$PrefixArgs = @()
+    )
+    if (-not (Get-Command $Executable -ErrorAction SilentlyContinue)) {
+        return $false
+    }
+    & $Executable @PrefixArgs -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)"
+    return $LASTEXITCODE -eq 0
 }
-if (-not $pythonCmd) {
-    Write-Error "Python 3 no esta instalado. Es necesario para el servidor MCP."
+
+$pythonLabel = $null
+if (Test-PythonInterpreter -Executable "py" -PrefixArgs @("-3")) {
+    $pythonLabel = (& py -3 --version 2>&1)
+} elseif (Test-PythonInterpreter -Executable "python3") {
+    $pythonLabel = (& python3 --version 2>&1)
+} elseif (Test-PythonInterpreter -Executable "python") {
+    $pythonLabel = (& python --version 2>&1)
+}
+if (-not $pythonLabel) {
+    Write-Error "Se necesita Python 3.10 o superior. El stub de Microsoft Store no es valido."
     Write-Error "Instala desde: https://www.python.org/downloads/"
     Write-Error "O con winget: winget install Python.Python.3.12"
     exit 1
 }
-$pythonVersion = & $pythonCmd.Name --version 2>&1
-Write-Ok "$pythonVersion detectado"
+Write-Ok "$pythonLabel detectado"
 
 # Claude Code
 $claudeCmd = Get-Command claude -ErrorAction SilentlyContinue

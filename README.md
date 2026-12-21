@@ -19,9 +19,9 @@ Importante:
 
 ## Requisitos
 
-- Python 3.8+ (accesible como `python3` o `python`)
+- Python 3.10+ (accesible como `python3` o `python`; en Windows se prueba `py -3` primero)
 - Claude Code
-- En Windows: Git para Windows (los hooks usan su bash a traves del envoltorio `hooks/run-hook.cmd`)
+- En Windows no hace falta Git Bash: los hooks y el MCP arrancan con Python nativo
 
 ## Instalacion
 
@@ -63,13 +63,21 @@ La documentación de esta capa vive en:
 - [`Documents/notion-integration.md`](./Documents/notion-integration.md)
 - [`Documents/github-projects-integration.md`](./Documents/github-projects-integration.md)
 
+## Novedades v3.1.0
+
+- Hooks de seguridad y autopilot en Python nativo, sin dependencia de Git Bash.
+- MCP nativo para Trello, Notion y GitHub Projects, con `sync-stories` y `get-sprint-status`.
+- `sprint-review` lee la DoD real en Trello, Notion, GitHub Projects o modo local.
+- Modo headless con `PSPO_HEADLESS=1`, `CLAUDE_PLUGIN_OPTION_HEADLESS` o `--headless`.
+- Catalogo principal mas corto: `start` es el punto de entrada y hay skills nuevas `sync` y `release-notes`.
+
 ## Novedades v3.0.0
 
 - Transporte MCP NDJSON, negociacion de `protocolVersion` y anotaciones en `tools/list`.
 - El servidor MCP permanece vivo si faltan credenciales y responde `isError: true`.
 - Hooks PreToolUse con el contrato oficial `hookSpecificOutput`.
 - Skills como entrypoint canonico de `/pspo-agent:*` (sin wrappers en `commands/`).
-- Modo headless (`PSPO_HEADLESS=1` o `--headless`) para Claude Agent SDK.
+- Modo headless (`PSPO_HEADLESS=1`, `CLAUDE_PLUGIN_OPTION_HEADLESS` o `--headless`) para Claude Agent SDK.
 
 Ejemplo de uso headless con Claude Agent SDK:
 
@@ -163,14 +171,14 @@ Backend primario: la CLI `gh` (`gh api graphql`); fallback a GraphQL directo con
 | Hook | Evento | Funcion |
 |------|--------|---------|
 | check-env.py | PreToolUse (MCP trello-client) | Bloquea llamadas MCP si faltan credenciales en el entorno o en .env |
-| block-autopilot-trello.sh | PreToolUse (MCP trello-client) | Impide publicar en Trello antes de la gate final de autopilot |
-| block-trello-bash.sh | PreToolUse (Bash, WebFetch) | Bloquea acceso directo a Trello fuera del MCP |
+| block-autopilot-trello.py | PreToolUse (MCP trello-client) | Impide publicar en Trello antes de la gate final de autopilot |
+| block-trello-bash.py | PreToolUse (Bash, WebFetch) | Bloquea acceso directo a Trello fuera del MCP |
 | block-secret-prompt-leak.py | PreToolUse (Agent\|Task) | Impide que se filtren credenciales en prompts de subagentes |
-| block-autopilot-agent.sh | PreToolUse (Agent\|Task) | Restringe delegaciones fuera del carril de autopilot |
-| block-autopilot-drift.sh | PreToolUse (Read\|Grep\|Edit, Glob, ToolSearch, TodoWrite) | Evita exploracion lateral durante autopilot |
+| block-autopilot-agent.py | PreToolUse (Agent\|Task) | Restringe delegaciones fuera del carril de autopilot |
+| block-autopilot-drift.py | PreToolUse (Read\|Grep\|Edit, Glob, ToolSearch, TodoWrite) | Evita exploracion lateral durante autopilot |
 | warn-sensitive-read.py | PreToolUse (Read\|Grep\|Edit) | Avisa cuando se intenta leer .env u otros ficheros sensibles |
 | persist-active-skill.py | PreToolUse (Skill) | Persiste la skill activa en el runtime |
-| block-autopilot-skill.sh | PreToolUse (Skill) | Valida que la skill invocada corresponde a la fase de autopilot |
+| block-autopilot-skill.py | PreToolUse (Skill) | Valida que la skill invocada corresponde a la fase de autopilot |
 | block-onboarding-credential-reask.py | PreToolUse (AskUserQuestion) | Evita volver a pedir credenciales ya configuradas |
 | persist-autopilot-gate.py | PostToolUse (AskUserQuestion) | Persiste la decision de la gate final de autopilot |
 | check-gitignore.py | PostToolUse (Write\|Edit) | Verifica que .env esta en .gitignore |
@@ -202,7 +210,7 @@ pspo-agent/
 │   ├── plugin.json
 │   └── marketplace.json
 ├── agents/                  # 6 agentes especializados
-├── skills/                  # 20 skills canonicas
+├── skills/                  # skills canonicas, con catalogo principal reducido
 ├── servers/
 │   ├── trello-mcp.py        # Servidor MCP Trello (NDJSON)
 │   ├── trello-mcp-launcher.py

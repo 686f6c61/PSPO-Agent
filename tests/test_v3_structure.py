@@ -17,22 +17,25 @@ class TestV3Manifests(unittest.TestCase):
         plugin = json.loads(read_file(".claude-plugin/plugin.json"))
         for field in ("name", "version", "description"):
             self.assertIn(field, plugin)
-        self.assertEqual(plugin["version"], "3.0.0")
+        self.assertEqual(plugin["version"], "3.1.0")
         self.assertNotIn("mcpServers", plugin)
 
     def test_marketplace_version(self):
         marketplace = json.loads(read_file(".claude-plugin/marketplace.json"))
-        self.assertEqual(marketplace["plugins"][0]["version"], "3.0.0")
+        self.assertEqual(marketplace["plugins"][0]["version"], "3.1.0")
 
     def test_defaults_live_under_config(self):
         defaults = json.loads(read_file("config/defaults.json"))
-        self.assertEqual(defaults["version"], "3.0.0")
+        self.assertEqual(defaults["version"], "3.1.0")
         self.assertFalse(os.path.exists(os.path.join(PLUGIN_ROOT, "settings.json")))
 
     def test_mcp_json_is_cross_platform(self):
         mcp = json.loads(read_file(".mcp.json"))
         command = mcp["mcpServers"]["trello-client"]["command"]
         self.assertIn("run-mcp.cmd", command)
+        self.assertEqual(mcp["mcpServers"]["trello-client"]["args"], ["trello"])
+        self.assertEqual(mcp["mcpServers"]["notion-client"]["args"], ["notion"])
+        self.assertEqual(mcp["mcpServers"]["github-client"]["args"], ["github"])
         self.assertTrue(os.path.exists(os.path.join(PLUGIN_ROOT, "servers", "run-mcp.cmd")))
 
 
@@ -81,7 +84,7 @@ class TestV3Skills(unittest.TestCase):
             "start", "pspo", "help", "autopilot", "onboarding", "discovery",
             "analyze", "generate-stories", "validate", "publish", "save-docs",
             "team", "assign", "dependencies", "sprint-plan", "sprint-review",
-            "audit", "export", "update", "product-phase",
+            "audit", "export", "update", "product-phase", "sync", "release-notes",
         }
         actual = {
             name for name in os.listdir(os.path.join(PLUGIN_ROOT, "skills"))
@@ -112,11 +115,11 @@ class TestV3Hooks(unittest.TestCase):
             "hooks/scripts/block-onboarding-credential-reask.py",
             "hooks/scripts/check-env.py",
             "hooks/scripts/warn-sensitive-read.py",
-            "hooks/scripts/block-trello-bash.sh",
-            "hooks/scripts/block-autopilot-trello.sh",
-            "hooks/scripts/block-autopilot-agent.sh",
-            "hooks/scripts/block-autopilot-drift.sh",
-            "hooks/scripts/block-autopilot-skill.sh",
+            "hooks/scripts/block-trello-bash.py",
+            "hooks/scripts/block-autopilot-trello.py",
+            "hooks/scripts/block-autopilot-agent.py",
+            "hooks/scripts/block-autopilot-drift.py",
+            "hooks/scripts/block-autopilot-skill.py",
         ]
         for rel in scripts:
             content = read_file(rel)
@@ -124,12 +127,16 @@ class TestV3Hooks(unittest.TestCase):
             combined = content + helper
             self.assertTrue(
                 "permissionDecision" in combined and (
-                    "permissionDecision" in content or "emit_pretool_deny" in content
+                    "permissionDecision" in content
+                    or "emit_pretool_deny" in content
+                    or "emit_block" in content
                 ),
                 rel,
             )
             self.assertTrue(
-                "hookSpecificOutput" in content or "emit_pretool_deny" in content,
+                "hookSpecificOutput" in content
+                or "emit_pretool_deny" in content
+                or "emit_block" in content,
                 rel,
             )
 

@@ -29,6 +29,12 @@ from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
+SERVERS_DIR = Path(__file__).resolve().parent
+if str(SERVERS_DIR) not in sys.path:
+    sys.path.insert(0, str(SERVERS_DIR))
+
+import story_parser  # noqa: E402
+
 
 DEFAULT_NOTION_VERSION = "2026-03-11"
 
@@ -38,42 +44,15 @@ def _project_env_path() -> Path:
 
 
 def _strip_quotes(value: str) -> str:
-    value = value.strip()
-    if len(value) >= 2 and value[0] == value[-1] and value[0] in ("'", '"'):
-        return value[1:-1]
-    return value
+    return story_parser.strip_quotes(value)
 
 
 def _candidate_env_paths() -> list[Path]:
-    """Busca .env en el cwd y sus padres, igual que el launcher de Trello."""
-    cwd = Path.cwd()
-    seen: set[Path] = set()
-    candidates: list[Path] = []
-    for directory in (cwd, *cwd.parents):
-        if directory not in seen:
-            seen.add(directory)
-            candidates.append(directory / ".env")
-    return candidates
+    return story_parser.candidate_env_paths()
 
 
 def _load_project_env() -> None:
-    for env_path in _candidate_env_paths():
-        if not env_path.is_file():
-            continue
-        try:
-            with env_path.open(encoding="utf-8") as handle:
-                for raw_line in handle:
-                    line = raw_line.strip()
-                    if not line or line.startswith("#") or "=" not in line:
-                        continue
-                    key, value = line.split("=", 1)
-                    key = key.strip()
-                    value = _strip_quotes(value)
-                    if not os.environ.get(key):
-                        os.environ[key] = value
-        except OSError:
-            continue
-        return
+    story_parser.load_project_env()
 
 
 def _save_env_values(values: dict[str, str]) -> dict[str, Any]:
@@ -382,11 +361,7 @@ def _coerce_number(value: Any) -> float:
 
 
 def _normalize_label(value: str) -> str:
-    normalized = unicodedata.normalize("NFKD", str(value or "").strip())
-    normalized = "".join(ch for ch in normalized if not unicodedata.combining(ch))
-    normalized = normalized.lower()
-    normalized = re.sub(r"[^a-z0-9]+", " ", normalized)
-    return re.sub(r"\s{2,}", " ", normalized).strip()
+    return story_parser.normalize_label(value)
 
 
 def _paragraph_block(text: str) -> dict[str, Any]:
@@ -481,74 +456,21 @@ def markdown_to_blocks(markdown: str) -> list[dict[str, Any]]:
 
 
 def _read_markdown_file(file_path: str) -> str:
-    path = Path(file_path).expanduser()
-    if not path.is_file():
-        raise ValueError(f"No existe el fichero: {path}")
-    return path.read_text(encoding="utf-8")
+    return story_parser.read_markdown_file(file_path)
 
 
 def _extract_section(markdown: str, heading: str) -> str:
-    pattern = rf"(?ms)^##\s+{re.escape(heading)}\s*\n+(.*?)(?=^##\s+|\Z)"
-    match = re.search(pattern, markdown)
-    return match.group(1).strip() if match else ""
+    return story_parser.extract_section(markdown, heading)
 
 
 def _parse_metadata_table(markdown: str) -> dict[str, str]:
-    lines = markdown.splitlines()
-    rows: dict[str, str] = {}
-    in_table = False
-    for raw_line in lines:
-        line = raw_line.rstrip()
-        if not in_table:
-            if _normalize_label(line) == "campo valor":
-                in_table = True
-            continue
-        if not line.strip():
-            break
-        if not line.strip().startswith("|"):
-            break
-        if re.fullmatch(r"\|\s*-+\s*\|\s*-+\s*\|", line.strip()):
-            continue
-        parts = [part.strip() for part in line.strip().strip("|").split("|")]
-        if len(parts) < 2:
-            continue
-        key = _normalize_label(parts[0])
-        value = parts[1].strip()
-        if key and value:
-            rows[key] = value
-    return rows
+    return story_parser.parse_metadata_table(markdown)
 
 
 def parse_story_markdown(args: dict[str, Any]) -> dict[str, Any]:
-    file_path = str(args.get("filePath") or "").strip()
-    if not file_path:
-        raise ValueError("filePath es obligatorio.")
-    markdown = _read_markdown_file(file_path)
-    title_line_match = re.search(r"(?m)^#\s+(.+)$", markdown)
-    title_line = title_line_match.group(1).strip() if title_line_match else Path(file_path).stem
-    story_match = re.match(r"(?P<id>HU-\d+)\s*[·:-]\s*(?P<title>.+)$", title_line)
-    metadata = _parse_metadata_table(markdown)
-    story_id = str(metadata.get("id") or (story_match.group("id") if story_match else "")).strip()
-    title = story_match.group("title").strip() if story_match else title_line
-    summary = _extract_section(markdown, "Resumen")
-    if not summary:
-        summary = _extract_section(markdown, "Objetivo")
-    parsed = {
-        "ok": True,
-        "filePath": str(Path(file_path).expanduser()),
-        "markdown": markdown,
-        "storyId": story_id,
-        "title": title,
-        "fullTitle": f"{story_id} · {title}".strip(" ·") if story_id else title,
-        "summary": summary,
-        "priority": metadata.get("prioridad", ""),
-        "estimation": metadata.get("estimacion", ""),
-        "sprint": metadata.get("sprint", ""),
-        "assignedEmail": metadata.get("asignado a", ""),
-        "dependenciesText": metadata.get("dependencias", ""),
-        "metadata": metadata,
-    }
-    parsed["dependencyStoryIds"] = _parse_story_ids(parsed["dependenciesText"])
+    parsed = story_parser.parse_story_markdown(args)
+    # Notion conserva el valor crudo de "Asignado a" para resolucion posterior.
+    parsed["assignedEmail"] = parsed.get("metadata", {}).get("asignado a", "")
     return parsed
 
 
@@ -811,8 +733,7 @@ def _page_property_file_names(page_payload: dict[str, Any], property_name: str =
 
 
 def _write_markdown_report(report_path: Path, content: str) -> None:
-    report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text(content.rstrip() + "\n", encoding="utf-8")
+    story_parser.write_markdown_report(report_path, content)
 
 
 def _render_notion_publish_report(result: dict[str, Any]) -> str:
@@ -1187,19 +1108,7 @@ def _story_properties(args: dict[str, Any]) -> dict[str, Any]:
 
 
 def _parse_story_ids(raw_value: Any) -> list[str]:
-    if raw_value in (None, "", [], ()):
-        return []
-    if isinstance(raw_value, list):
-        values = [str(item).strip() for item in raw_value]
-    else:
-        normalized = str(raw_value).replace("\n", ",")
-        values = [part.strip() for part in normalized.split(",")]
-    return [
-        value
-        for value in values
-        if value
-        and value.lower() not in {"ninguna", "ninguno", "sin dependencias", "none", "n/a"}
-    ]
+    return story_parser.parse_story_ids(raw_value)
 
 
 def query_story_pages(args: dict[str, Any]) -> dict[str, Any]:

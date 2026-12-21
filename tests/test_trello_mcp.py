@@ -597,8 +597,9 @@ class TestMCPProtocol(unittest.TestCase):
             "jsonrpc": "2.0", "id": 3, "method": "tools/list", "params": {},
         })
         tools = response["result"]["tools"]
-        self.assertEqual(len(tools), 14)
+        self.assertEqual(len(tools), 17)
         names = {t["name"] for t in tools}
+        self.assertIn("get-card-checklists", names)
         self.assertIn("verify-credentials", names)
         self.assertIn("create-cards", names)
         self.assertIn("search-cards", names)

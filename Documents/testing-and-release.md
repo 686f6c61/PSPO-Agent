@@ -8,7 +8,7 @@ Directorio:
 
 Estado actual verificado localmente:
 
-- suite `unittest` en verde; CI en Linux, macOS y Windows
+- suite `unittest` en verde; CI en Linux, macOS y Windows sin forzar `PYTHONUTF8`
 
 ## Qué cubre cada archivo
 
@@ -28,7 +28,10 @@ Estado actual verificado localmente:
 | [`../tests/test_autopilot_gate_persistence.py`](../tests/test_autopilot_gate_persistence.py) | persistencia de la gate |
 | [`../tests/test_autopilot_hooks_runtime.py`](../tests/test_autopilot_hooks_runtime.py) | comportamiento real de hooks |
 | [`../tests/test_autopilot_stop.py`](../tests/test_autopilot_stop.py) | bloqueo de stop prematuro |
-| [`../tests/test_v3_structure.py`](../tests/test_v3_structure.py) | manifiestos, skills, hooks y contrato MCP v3 |
+| [`../tests/test_v3_structure.py`](../tests/test_v3_structure.py) | manifiestos, skills, hooks y contrato MCP |
+| [`../tests/test_story_parser.py`](../tests/test_story_parser.py) | parser compartido de HU y `.env` |
+| [`../tests/test_provider_contract.py`](../tests/test_provider_contract.py) | contrato multi-proveedor e idempotencia |
+| [`../tests/test_resilience.py`](../tests/test_resilience.py) | runtime corrupto, headless, launchers e instaladores |
 
 ## Comandos habituales
 

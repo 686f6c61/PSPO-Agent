@@ -293,6 +293,27 @@ def handle_get_board(client: TrelloClient, args: dict) -> dict:
     }
 
 
+def handle_get_card_checklists(client: TrelloClient, args: dict) -> dict:
+    card = handle_get_card(client, args)
+    checklists = card.get("checklists", [])
+    total = 0
+    complete = 0
+    for checklist in checklists:
+        for item in checklist.get("items", []):
+            total += 1
+            if str(item.get("state") or "") == "complete":
+                complete += 1
+    percent = 0 if total == 0 else int(round((complete / total) * 100))
+    return {
+        "cardId": card.get("id", ""),
+        "cardName": card.get("name", ""),
+        "checklists": checklists,
+        "completedItems": complete,
+        "totalItems": total,
+        "completionPercent": percent,
+    }
+
+
 def handle_get_card(client: TrelloClient, args: dict) -> dict:
     card_id = _validate_trello_id(args.get("cardId") or "", "cardId")
     card = client.get(
@@ -498,6 +519,77 @@ def handle_create_cards(client: TrelloClient, args: dict) -> dict:
             failed.append({"name": card.get("name", "?"), "error": str(e)})
 
     return {"created": created, "failed": failed}
+
+
+def handle_get_sprint_status(client: TrelloClient, args: dict) -> dict:
+    board_id = _validate_trello_id(
+        str(args.get("boardId") or os.environ.get("TRELLO_BOARD_ID") or ""),
+        "boardId",
+    )
+    board = handle_get_board(client, {"boardId": board_id})
+    lists = {item.get("id"): item.get("name", "") for item in board.get("lists", [])}
+    cards = handle_search_cards(client, {"boardId": board_id}).get("cards", [])
+    stories = []
+    for card in cards:
+        name = str(card.get("name") or "")
+        story_id = name.split(":", 1)[0].strip()
+        if not story_id.upper().startswith("HU-"):
+            continue
+        checklists = handle_get_card_checklists(client, {"cardId": card["id"]})
+        stories.append({
+            "storyId": story_id,
+            "title": name,
+            "cardId": card["id"],
+            "status": lists.get(card.get("idList"), ""),
+            "dodPercent": checklists.get("completionPercent", 0),
+            "checklists": checklists.get("checklists", []),
+        })
+    return {"ok": True, "provider": "trello", "boardId": board_id, "stories": stories, "count": len(stories)}
+
+
+def handle_sync_stories(client: TrelloClient, args: dict) -> dict:
+    board_id = _validate_trello_id(
+        str(args.get("boardId") or os.environ.get("TRELLO_BOARD_ID") or ""),
+        "boardId",
+    )
+    stories_dir = Path(str(args.get("storiesDir") or Path.cwd() / "docs" / "historias"))
+    board = handle_get_board(client, {"boardId": board_id})
+    backlog = next((item for item in board.get("lists", []) if str(item.get("name") or "").lower() == "backlog"), None)
+    if backlog is None and board.get("lists"):
+        backlog = board["lists"][0]
+    if backlog is None:
+        raise ValueError("El tablero no tiene listas donde sincronizar historias.")
+    existing = {
+        str(card.get("name") or "").split(":", 1)[0].strip(): card
+        for card in handle_search_cards(client, {"boardId": board_id}).get("cards", [])
+    }
+    created = []
+    updated = []
+    for path in sorted(stories_dir.glob("HU-*.md")):
+        markdown = path.read_text(encoding="utf-8")
+        title_line = next((line[2:].strip() for line in markdown.splitlines() if line.startswith("# ")), path.stem)
+        story_id = title_line.split("·", 1)[0].split(":", 1)[0].strip()
+        card_name = title_line if title_line.upper().startswith("HU-") else f"{story_id}: {title_line}"
+        current = existing.get(story_id)
+        if current:
+            handle_update_card(client, {"cardId": current["id"], "name": card_name, "desc": markdown[:1500]})
+            updated.append({"storyId": story_id, "cardId": current["id"]})
+        else:
+            result = handle_create_cards(client, {
+                "listId": backlog["id"],
+                "cards": [{"name": card_name, "desc": markdown[:1500]}],
+            })
+            created_cards = result.get("created") or []
+            if created_cards:
+                created.append({"storyId": story_id, "cardId": created_cards[0]["id"]})
+    return {
+        "ok": True,
+        "provider": "trello",
+        "created": created,
+        "updated": updated,
+        "createdCount": len(created),
+        "updatedCount": len(updated),
+    }
 
 
 def handle_search_cards(client: TrelloClient, args: dict) -> dict:
@@ -830,6 +922,41 @@ TOOLS = [
         "handler": handle_get_card,
     },
     {
+        "name": "get-card-checklists",
+        "description": "Obtiene los checklists de una tarjeta de Trello y el porcentaje de items completados. Util para verificar la Definition of Done.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "cardId": {"type": "string", "description": "ID de la tarjeta de Trello"},
+            },
+            "required": ["cardId"],
+        },
+        "handler": handle_get_card_checklists,
+    },
+    {
+        "name": "get-sprint-status",
+        "description": "Devuelve el estado de las historias HU del tablero, incluida la columna y el porcentaje de DoD de los checklists.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "boardId": {"type": "string", "description": "ID del tablero. Si se omite, usa TRELLO_BOARD_ID."},
+            },
+        },
+        "handler": handle_get_sprint_status,
+    },
+    {
+        "name": "sync-stories",
+        "description": "Sincroniza docs/historias/HU-*.md con el tablero de Trello sin duplicar tarjetas existentes.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "boardId": {"type": "string", "description": "ID del tablero. Si se omite, usa TRELLO_BOARD_ID."},
+                "storiesDir": {"type": "string", "description": "Directorio de historias. Por defecto docs/historias."},
+            },
+        },
+        "handler": handle_sync_stories,
+    },
+    {
         "name": "create-board",
         "description": "Crea un tablero nuevo en Trello.",
         "inputSchema": {
@@ -1075,7 +1202,15 @@ TOOL_ANNOTATIONS = {
     "list-boards": READ_ONLY_ANNOTATIONS,
     "get-board": READ_ONLY_ANNOTATIONS,
     "get-card": READ_ONLY_ANNOTATIONS,
+    "get-card-checklists": READ_ONLY_ANNOTATIONS,
+    "get-sprint-status": READ_ONLY_ANNOTATIONS,
     "search-cards": READ_ONLY_ANNOTATIONS,
+    "sync-stories": {
+        "readOnlyHint": False,
+        "destructiveHint": False,
+        "idempotentHint": True,
+        "openWorldHint": True,
+    },
     "get-board-members": READ_ONLY_ANNOTATIONS,
     "create-board": WRITE_ANNOTATIONS,
     "create-cards": WRITE_ANNOTATIONS,
@@ -1225,7 +1360,7 @@ class MCPServer:
                 "capabilities": {"tools": {}},
                 "serverInfo": {
                     "name": "trello-client",
-                    "version": "3.0.0",
+                    "version": "3.1.0",
                 },
             })
 
