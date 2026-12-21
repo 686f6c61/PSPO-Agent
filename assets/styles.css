@@ -287,9 +287,10 @@ a { color: inherit; }
   color: #121212;
   font-weight: 600;
   font-size: .92rem;
-  padding: 7px 12px;
+  padding: 7px 10px;
   border-radius: 999px;
   border: 2px solid transparent;
+  white-space: nowrap;
 }
 .nav-links a.active,
 .nav-links a:hover {
@@ -382,6 +383,12 @@ a { color: inherit; }
   font-size: 1.08rem;
   max-width: 48ch;
   color: var(--muted);
+}
+.hero p.lead code {
+  font-family: var(--font-mono);
+  font-size: .86em;
+  font-weight: 700;
+  color: var(--ink);
 }
 
 .cta-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
@@ -803,6 +810,72 @@ code {
 }
 .agent small { color: var(--muted); font-weight: 500; }
 
+.news {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+.news-card {
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+  padding: 20px;
+}
+.news-card h3 { font-size: 1.05rem; margin-bottom: 8px; }
+.news-card p { color: var(--muted); font-size: .95rem; }
+.news-card code,
+.skill-item code,
+.faq code,
+.arch-card code,
+.provider code,
+.note code {
+  font-family: var(--font-mono);
+  font-size: .84em;
+  font-weight: 700;
+}
+
+.skill-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.skill-item {
+  border: var(--border);
+  border-radius: 16px;
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+  padding: 14px 16px;
+}
+.skill-item code {
+  display: inline-block;
+  background: var(--yellow);
+  color: #121212;
+  border: 2px solid #121212;
+  border-radius: 8px;
+  padding: 2px 8px;
+  margin-bottom: 8px;
+}
+.skill-item p { color: var(--muted); font-size: .92rem; }
+
+.faq { display: grid; gap: 12px; }
+.faq details {
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--paper);
+  box-shadow: var(--shadow-sm);
+  padding: 16px 18px;
+}
+.faq summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--ink);
+}
+.faq details p {
+  margin-top: 10px;
+  color: var(--muted);
+}
+
 footer {
   border-top: var(--border);
   margin-top: 18px;
@@ -844,7 +917,7 @@ footer {
 }
 
 @media (max-width: 980px) {
-  .hero, .arch, .features, .steps, .agents, .stats, .install-grid {
+  .hero, .arch, .features, .steps, .agents, .stats, .install-grid, .news, .skill-grid {
     grid-template-columns: 1fr 1fr;
   }
   .hero { grid-template-columns: 1fr; }
@@ -871,7 +944,7 @@ footer {
 }
 
 @media (max-width: 760px) {
-  .features, .steps, .agents, .arch, .install-grid, .stats { grid-template-columns: 1fr; }
+  .features, .steps, .agents, .arch, .install-grid, .stats, .news, .skill-grid { grid-template-columns: 1fr; }
   .claw img { width: 110px; }
 }
 
