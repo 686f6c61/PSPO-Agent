@@ -204,6 +204,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 {"command": f"bash -lc '{wrapper} env-status --pretty'"},
             )
             self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+            self.assertEqual(result.stdout.strip(), "", result.stdout + result.stderr)
             marker = os.path.join(runtime_dir, "onboarding-bootstrap.status")
             with open(marker, encoding="utf-8") as handle:
                 self.assertEqual(handle.read().strip(), "done")
@@ -446,7 +447,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
             )
             self._assert_denied(result)
             self.assertNotIn("Permission denied", result.stdout + result.stderr)
-            self.assertIn("no vuelvas a leer la inbox", result.stdout)
+            self.assertIn("no vuelvas a leer la inbox", self._deny_reason(result))
 
     def test_product_phase_active_blocks_wildcard_docs_glob(self):
         with tempfile.TemporaryDirectory() as tmpdir:

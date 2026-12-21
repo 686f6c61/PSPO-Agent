@@ -80,9 +80,9 @@ print(f'ALL_STRINGS={shlex.quote(chr(10).join(all_strings))}')
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Un unico volcado del estado del guard en vez de reinvocarlo campo a campo.
 eval "$("$PY" "${SCRIPT_DIR}/autopilot-guard.py" --ensure-scaffold --dump-shell "${CWD}")"
-PAYLOAD_LOWER=$(printf '%s' "$PAYLOAD" | tr '[:upper:]' '[:lower:]')
-COMMAND_TEXT_LOWER=$(printf '%s' "$COMMAND_TEXT" | tr '[:upper:]' '[:lower:]')
-ALL_STRINGS_LOWER=$(printf '%s' "$ALL_STRINGS" | tr '[:upper:]' '[:lower:]')
+PAYLOAD_LOWER=$(printf '%s' "$PAYLOAD" | tr '\\' '/' | tr '[:upper:]' '[:lower:]')
+COMMAND_TEXT_LOWER=$(printf '%s' "$COMMAND_TEXT" | tr '\\' '/' | tr '[:upper:]' '[:lower:]')
+ALL_STRINGS_LOWER=$(printf '%s' "$ALL_STRINGS" | tr '\\' '/' | tr '[:upper:]' '[:lower:]')
 uses_official_fallback="false"
 uses_env_status="false"
 uses_provider_helper="false"

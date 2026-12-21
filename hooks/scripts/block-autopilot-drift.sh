@@ -60,8 +60,8 @@ if [[ -z "${active_skill}" || "${active_skill}" == "pspo-agent:autopilot" ]]; th
     is_autopilot_entry=1
 fi
 
-normalized_cwd="$(printf '%s' "${CWD}" | tr '[:upper:]' '[:lower:]')"
-normalized_values="$(printf '%s' "${ALL_VALUES}" | tr '[:upper:]' '[:lower:]')"
+normalized_cwd="$(printf '%s' "${CWD}" | tr '\\' '/' | tr '[:upper:]' '[:lower:]')"
+normalized_values="$(printf '%s' "${ALL_VALUES}" | tr '\\' '/' | tr '[:upper:]' '[:lower:]')"
 normalized_runtime="${normalized_cwd}/.pspo-agent/runtime/autopilot-context.md"
 normalized_inbox_prefix="${normalized_cwd}/.pspo-agent/inbox"
 runtime_hint=".pspo-agent/runtime/autopilot-context.md"
@@ -211,7 +211,7 @@ if [[ "${phase}" == "product-ready" ]]; then
             exit 0
             ;;
     esac
-    normalized_values="$(printf '%s' "${ALL_VALUES}" | tr '[:upper:]' '[:lower:]')"
+    normalized_values="$(printf '%s' "${ALL_VALUES}" | tr '\\' '/' | tr '[:upper:]' '[:lower:]')"
     if [[ "${TOOL_NAME}" == "ToolSearch" ]] \
         && [[ "${normalized_values}" == *"askuserquestion"* ]]; then
         exit 0
