@@ -569,6 +569,9 @@ section { padding: 38px 4px; scroll-margin-top: 88px; }
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 16px;
   counter-reset: step;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 .step {
   border: var(--border);
