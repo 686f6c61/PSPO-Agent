@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Página no encontrada | PSPO Agent</title>
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://pspo-agent.com/">
+  <link rel="stylesheet" href="/assets/styles.css">
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("pspo-theme");
+        var theme = stored === "dark" || stored === "light"
+          ? stored
+          : (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        document.documentElement.setAttribute("data-theme", theme);
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <main class="page">
+    <div class="frame">
+      <div class="frame-inner not-found">
+        <p class="kicker">404</p>
+        <h1>Esta página no existe</h1>
+        <p>Vuelve al inicio en español o abre la versión en inglés.</p>
+        <p lang="en">This page does not exist. Go back home or open the English version.</p>
+        <div class="cta-row">
+          <a class="btn" href="/">Ir al inicio</a>
+          <a class="btn ghost" href="/en/">English home</a>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
