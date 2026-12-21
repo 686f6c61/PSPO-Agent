@@ -719,12 +719,20 @@ section { padding: 38px 4px; scroll-margin-top: 88px; }
   box-shadow: var(--shadow-sm);
   padding: 18px 22px;
 }
+.after-install {
+  line-height: 1.85;
+}
 .after-install code, .docs-cta code {
+  display: inline-block;
   font-family: var(--font-mono);
   background: var(--paper);
+  color: var(--ink);
   border: 2px solid var(--ink);
   border-radius: 6px;
   padding: 2px 8px;
+  margin: 2px 1px;
+  line-height: 1.35;
+  white-space: nowrap;
   font-weight: 700;
 }
 .docs-cta {
@@ -736,7 +744,30 @@ section { padding: 38px 4px; scroll-margin-top: 88px; }
   background: var(--yellow);
   color: #121212;
 }
-.docs-cta p { max-width: 58ch; }
+.docs-cta p {
+  max-width: 58ch;
+  line-height: 1.85;
+}
+[data-theme="dark"] .docs-cta {
+  background: var(--paper);
+  color: var(--ink);
+}
+[data-theme="dark"] .docs-cta code {
+  background: var(--code-bg);
+  color: var(--yellow);
+  border-color: rgba(243, 239, 228, .45);
+}
+[data-theme="dark"] .after-install code {
+  background: var(--code-bg);
+  color: var(--code-fg);
+  border-color: rgba(243, 239, 228, .45);
+}
+[data-theme="dark"] .docs-cta .btn {
+  background: var(--yellow);
+  color: #121212;
+  border-color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
 
 .agents {
   display: grid;
