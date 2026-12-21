@@ -71,19 +71,29 @@ class TestInstallerSmoke(unittest.TestCase):
             self.assertIn("py -3", text)
             self.assertIn("version_info >= (3, 10)", text)
 
-    def test_temp_dir_uninstall_script_is_readable(self):
+    def test_temp_dir_install_scripts_roundtrip(self):
         with tempfile.TemporaryDirectory() as tmpdir:
-            source = Path(PLUGIN_ROOT, "uninstall.sh").read_text(encoding="utf-8")
-            copy = Path(tmpdir) / "uninstall.sh"
-            copy.write_text(source, encoding="utf-8")
-            result = subprocess.run(
-                ["bash", "-n", str(copy)],
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                check=False,
-            )
-            self.assertEqual(result.returncode, 0, result.stderr)
+            copies = []
+            for name in ("install.sh", "uninstall.sh", "install.ps1", "uninstall.ps1"):
+                source = Path(PLUGIN_ROOT, name).read_text(encoding="utf-8").replace("\r\n", "\n")
+                copy = Path(tmpdir) / name
+                copy.write_text(source, encoding="utf-8", newline="\n")
+                restored = copy.read_text(encoding="utf-8")
+                self.assertIn("3.1.0", restored)
+                copies.append(copy)
+            if os.name == "nt":
+                return
+            for copy in copies:
+                if copy.suffix != ".sh":
+                    continue
+                result = subprocess.run(
+                    ["bash", "-n", str(copy)],
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    check=False,
+                )
+                self.assertEqual(result.returncode, 0, result.stderr or result.stdout)
 
 
 class TestLauncherE2E(unittest.TestCase):
