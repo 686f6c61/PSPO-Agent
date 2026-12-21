@@ -20,7 +20,7 @@ class TestSkillStructure(unittest.TestCase):
 
     def test_all_skills_have_frontmatter(self):
         for path in self._get_skill_files():
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 content = f.read()
             self.assertTrue(content.startswith("---"),
                             f"Falta frontmatter en {path}")
@@ -37,7 +37,7 @@ class TestSkillStructure(unittest.TestCase):
     def test_skill_names_unique(self):
         names = []
         for path in self._get_skill_files():
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 content = f.read()
             match = re.search(r"^name:\s*(.+)$", content, re.MULTILINE)
             if match:
@@ -53,7 +53,7 @@ class TestSkillStructure(unittest.TestCase):
                     "autopilot", "product-phase", "help", "pspo"}
         actual = set()
         for path in self._get_skill_files():
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 content = f.read()
             match = re.search(r"^name:\s*(.+)$", content, re.MULTILINE)
             if match:
@@ -62,7 +62,7 @@ class TestSkillStructure(unittest.TestCase):
 
     def test_skills_using_ask_user_question_declare_tool(self):
         for path in self._get_skill_files():
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 content = f.read()
             if "AskUserQuestion" not in content:
                 continue
@@ -88,7 +88,7 @@ class TestSkillStructure(unittest.TestCase):
             "audit",
         }
         for path in self._get_skill_files():
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 content = f.read()
             match = re.search(r"^name:\s*(.+)$", content, re.MULTILINE)
             if not match:
@@ -103,7 +103,7 @@ class TestSkillStructure(unittest.TestCase):
 
     def test_autopilot_does_not_declare_task_tool(self):
         path = os.path.join(SKILLS_DIR, "autopilot", "SKILL.md")
-        with open(path) as f:
+        with open(path, encoding="utf-8") as f:
             content = f.read()
         self.assertIn("allowed-tools:", content)
         self.assertNotIn("Agent", content.split("---", 2)[1],
@@ -113,7 +113,7 @@ class TestSkillStructure(unittest.TestCase):
 
     def test_all_skills_share_common_voice(self):
         for path in self._get_skill_files():
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 content = f.read()
             self.assertIn("Voz comun de PSPO Agent", content,
                           f"Falta voz comun en {path}")
@@ -128,7 +128,7 @@ class TestAgentStructure(unittest.TestCase):
 
     def test_all_agents_have_frontmatter(self):
         for path in self._get_agent_files():
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 content = f.read()
             self.assertTrue(content.startswith("---"),
                             f"Falta frontmatter en {path}")
@@ -146,7 +146,7 @@ class TestAgentStructure(unittest.TestCase):
         expected = {"product-owner", "publisher", "sprint-planner", "culture-guardian", "requirement-analyst", "senior-auditor"}
         actual = set()
         for path in self._get_agent_files():
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 content = f.read()
             match = re.search(r"^name:\s*(.+)$", content, re.MULTILINE)
             if match:
@@ -156,14 +156,14 @@ class TestAgentStructure(unittest.TestCase):
     def test_agents_have_tools(self):
         """Todos los agentes, incluido publisher, restringen tools de forma explicita."""
         for path in self._get_agent_files():
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 content = f.read()
             self.assertIn("tools:", content,
                           f"Falta 'tools' en frontmatter de {path}")
 
     def test_agents_using_ask_user_question_declare_tool(self):
         for path in self._get_agent_files():
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 content = f.read()
             if "AskUserQuestion" not in content:
                 continue
@@ -172,7 +172,7 @@ class TestAgentStructure(unittest.TestCase):
 
     def test_all_agents_share_common_voice(self):
         for path in self._get_agent_files():
-            with open(path) as f:
+            with open(path, encoding="utf-8") as f:
                 content = f.read()
             self.assertIn("Voz comun de PSPO Agent", content,
                           f"Falta voz comun en {path}")

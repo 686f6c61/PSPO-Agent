@@ -1,8 +1,11 @@
 import json
 import os
-import subprocess
+import sys
 import tempfile
 import unittest
+
+sys.path.insert(0, os.path.dirname(__file__))
+from hook_invoke import run_hook
 
 
 PLUGIN_ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -12,13 +15,7 @@ STOP_HOOK = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "autopilot-stop.py")
 class TestAutopilotStopHook(unittest.TestCase):
     def _run_hook(self, workspace):
         payload = json.dumps({"cwd": workspace})
-        return subprocess.run(
-            ["python3", STOP_HOOK],
-            input=payload,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
+        return run_hook(STOP_HOOK, payload)
 
     def test_allows_stop_when_inactive(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -114,14 +111,7 @@ class TestAutopilotStopHook(unittest.TestCase):
             payload = json.dumps({"cwd": tmpdir})
             env = os.environ.copy()
             env["PSPO_HEADLESS"] = "1"
-            result = subprocess.run(
-                ["python3", STOP_HOOK],
-                input=payload,
-                text=True,
-                capture_output=True,
-                check=False,
-                env=env,
-            )
+            result = run_hook(STOP_HOOK, payload, env=env)
             self.assertEqual(result.returncode, 0)
             self.assertEqual(result.stdout.strip(), "")
 
@@ -131,13 +121,7 @@ class TestAutopilotStopHook(unittest.TestCase):
             last = None
             for _ in range(3):
                 payload = json.dumps({"cwd": tmpdir, "stop_hook_active": True})
-                last = subprocess.run(
-                    ["python3", STOP_HOOK],
-                    input=payload,
-                    text=True,
-                    capture_output=True,
-                    check=False,
-                )
+                last = run_hook(STOP_HOOK, payload)
             self.assertIsNotNone(last)
             self.assertEqual(last.returncode, 0)
             self.assertEqual(last.stdout.strip(), "")

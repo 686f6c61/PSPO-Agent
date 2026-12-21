@@ -1,8 +1,11 @@
 import json
 import os
-import subprocess
+import sys
 import tempfile
 import unittest
+
+sys.path.insert(0, os.path.dirname(__file__))
+from hook_invoke import run_hook
 
 
 PLUGIN_ROOT = os.path.join(os.path.dirname(__file__), "..")
@@ -45,13 +48,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
             "cwd": workspace,
             "tool_input": tool_input,
         })
-        return subprocess.run(
-            [DRIFT_HOOK],
-            input=payload,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
+        return run_hook(DRIFT_HOOK, payload)
 
     def _run_bash_hook(self, workspace, tool_name, tool_input):
         payload = json.dumps({
@@ -59,13 +56,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
             "cwd": workspace,
             "tool_input": tool_input,
         })
-        return subprocess.run(
-            [BASH_HOOK],
-            input=payload,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
+        return run_hook(BASH_HOOK, payload)
 
     def _run_skill_hook(self, workspace, skill_name):
         payload = json.dumps({
@@ -73,13 +64,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
             "cwd": workspace,
             "tool_input": {"skill": skill_name},
         })
-        return subprocess.run(
-            [SKILL_HOOK],
-            input=payload,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
+        return run_hook(SKILL_HOOK, payload)
 
     def _run_persist_skill_hook(self, workspace, skill_name):
         payload = json.dumps({
@@ -89,14 +74,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
         })
         env = os.environ.copy()
         env["CLAUDE_PLUGIN_ROOT"] = os.path.abspath(PLUGIN_ROOT)
-        return subprocess.run(
-            ["python3", PERSIST_SKILL_HOOK],
-            input=payload,
-            text=True,
-            capture_output=True,
-            check=False,
-            env=env,
-        )
+        return run_hook(PERSIST_SKILL_HOOK, payload, env=env)
 
     def _run_ask_hook(self, workspace, question, header="Trello"):
         payload = json.dumps({
@@ -116,13 +94,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 ]
             },
         })
-        return subprocess.run(
-            ["python3", ASK_HOOK],
-            input=payload,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
+        return run_hook(ASK_HOOK, payload)
 
     def _run_agent_hook(self, workspace, tool_name, tool_input):
         payload = json.dumps({
@@ -130,13 +102,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
             "cwd": workspace,
             "tool_input": tool_input,
         })
-        return subprocess.run(
-            [AGENT_HOOK],
-            input=payload,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
+        return run_hook(AGENT_HOOK, payload)
 
     def _run_secret_agent_hook(self, workspace, tool_name, tool_input):
         payload = json.dumps({
@@ -144,13 +110,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
             "cwd": workspace,
             "tool_input": tool_input,
         })
-        return subprocess.run(
-            ["python3", SECRET_AGENT_HOOK],
-            input=payload,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
+        return run_hook(SECRET_AGENT_HOOK, payload)
 
     def _run_warn_read_hook(self, workspace, tool_name, tool_input):
         payload = json.dumps({
@@ -158,13 +118,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
             "cwd": workspace,
             "tool_input": tool_input,
         })
-        return subprocess.run(
-            ["python3", WARN_READ_HOOK],
-            input=payload,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
+        return run_hook(WARN_READ_HOOK, payload)
 
     def test_prepare_context_allows_inbox_glob(self):
         with tempfile.TemporaryDirectory() as tmpdir:

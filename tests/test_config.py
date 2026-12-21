@@ -13,7 +13,7 @@ PLUGIN_ROOT = os.path.join(os.path.dirname(__file__), "..")
 class TestPluginJson(unittest.TestCase):
 
     def setUp(self):
-        with open(os.path.join(PLUGIN_ROOT, ".claude-plugin", "plugin.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
             self.plugin = json.load(f)
 
     def test_all_skills_exist(self):
@@ -88,7 +88,7 @@ class TestPluginJson(unittest.TestCase):
 class TestSettingsJson(unittest.TestCase):
 
     def setUp(self):
-        with open(os.path.join(PLUGIN_ROOT, "config", "defaults.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, "config", "defaults.json"), encoding="utf-8") as f:
             self.settings = json.load(f)
         self.defaults = self.settings["defaults"]
 
@@ -148,7 +148,7 @@ class TestSettingsJson(unittest.TestCase):
 class TestMarketplaceJson(unittest.TestCase):
 
     def setUp(self):
-        with open(os.path.join(PLUGIN_ROOT, ".claude-plugin", "marketplace.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, ".claude-plugin", "marketplace.json"), encoding="utf-8") as f:
             self.marketplace = json.load(f)
 
     def test_has_plugins_array(self):
@@ -162,7 +162,7 @@ class TestMarketplaceJson(unittest.TestCase):
 class TestMcpJson(unittest.TestCase):
 
     def setUp(self):
-        with open(os.path.join(PLUGIN_ROOT, ".mcp.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, ".mcp.json"), encoding="utf-8") as f:
             self.mcp = json.load(f)["mcpServers"]
 
     def test_trello_client_uses_python(self):

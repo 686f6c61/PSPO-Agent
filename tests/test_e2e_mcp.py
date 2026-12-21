@@ -592,7 +592,7 @@ class TestE2EPluginIntegrity(unittest.TestCase):
     """Verifica que la estructura del plugin es integra y coherente."""
 
     def setUp(self):
-        with open(os.path.join(PLUGIN_ROOT, ".claude-plugin", "plugin.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, ".claude-plugin", "plugin.json"), encoding="utf-8") as f:
             self.plugin = json.load(f)
 
     def test_all_skill_files_referenced_in_plugin_exist(self):
@@ -620,7 +620,7 @@ class TestE2EPluginIntegrity(unittest.TestCase):
                          "commands/ no debe existir; las skills son el entrypoint canonico")
 
     def test_mcp_server_script_exists(self):
-        with open(os.path.join(PLUGIN_ROOT, ".mcp.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, ".mcp.json"), encoding="utf-8") as f:
             mcp = json.load(f)["mcpServers"]
         command = mcp["trello-client"]["command"].replace("${CLAUDE_PLUGIN_ROOT}/", "")
         script_path = os.path.join(PLUGIN_ROOT, command)
@@ -631,7 +631,7 @@ class TestE2EPluginIntegrity(unittest.TestCase):
     def test_hooks_scripts_referenced_exist(self):
         import shlex
 
-        with open(os.path.join(PLUGIN_ROOT, "hooks", "hooks.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
             hooks = json.load(f)
         wrapper_rel = "hooks/run-hook.cmd"
         wrapper_path = os.path.join(PLUGIN_ROOT, wrapper_rel)
@@ -656,12 +656,12 @@ class TestE2EPluginIntegrity(unittest.TestCase):
         """La version debe ser la misma en plugin.json, config/defaults.json y marketplace.json."""
         plugin_version = self.plugin["version"]
 
-        with open(os.path.join(PLUGIN_ROOT, "config/defaults.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, "config/defaults.json"), encoding="utf-8") as f:
             settings = json.load(f)
         self.assertEqual(settings["version"], plugin_version,
                          "Version de config/defaults.json no coincide con plugin.json")
 
-        with open(os.path.join(PLUGIN_ROOT, ".claude-plugin", "marketplace.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, ".claude-plugin", "marketplace.json"), encoding="utf-8") as f:
             marketplace = json.load(f)
         mp_version = marketplace["plugins"][0]["version"]
         self.assertEqual(mp_version, plugin_version,
@@ -671,7 +671,7 @@ class TestE2EPluginIntegrity(unittest.TestCase):
         """mcpServers no es un campo soportado en frontmatter de agentes: ninguno debe declararlo."""
         agents_dir = os.path.join(PLUGIN_ROOT, "agents")
         for agent in os.listdir(agents_dir):
-            with open(os.path.join(agents_dir, agent)) as f:
+            with open(os.path.join(agents_dir, agent), encoding="utf-8") as f:
                 content = f.read()
             self.assertNotIn("mcpServers:", content,
                              f"Agente {agent} declara mcpServers, campo no soportado "
@@ -679,7 +679,7 @@ class TestE2EPluginIntegrity(unittest.TestCase):
 
     def test_publisher_restricts_tools_and_keeps_mcp_access(self):
         """El publisher declara el minimo de tools, incluyendo las MCP de Trello."""
-        with open(os.path.join(PLUGIN_ROOT, "agents", "publisher.md")) as f:
+        with open(os.path.join(PLUGIN_ROOT, "agents", "publisher.md"), encoding="utf-8") as f:
             frontmatter = f.read().split("---")[1]
         self.assertIn("tools:", frontmatter)
         self.assertIn("mcp__plugin_pspo-agent_trello-client__create-cards", frontmatter)

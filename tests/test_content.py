@@ -12,7 +12,7 @@ PLUGIN_ROOT = os.path.join(os.path.dirname(__file__), "..")
 
 
 def read_file(rel_path):
-    with open(os.path.join(PLUGIN_ROOT, rel_path)) as f:
+    with open(os.path.join(PLUGIN_ROOT, rel_path), encoding="utf-8") as f:
         return f.read()
 
 
@@ -620,7 +620,7 @@ class TestHooksConfig(unittest.TestCase):
 
     def setUp(self):
         import json
-        with open(os.path.join(PLUGIN_ROOT, "hooks", "hooks.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, "hooks", "hooks.json"), encoding="utf-8") as f:
             self.hooks = json.load(f)
 
     def test_bash_hook_exists(self):
@@ -912,7 +912,7 @@ class TestSettingsContent(unittest.TestCase):
 
     def setUp(self):
         import json
-        with open(os.path.join(PLUGIN_ROOT, "config/defaults.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, "config/defaults.json"), encoding="utf-8") as f:
             self.settings = json.load(f)
         self.defaults = self.settings["defaults"]
 
