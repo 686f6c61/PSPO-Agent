@@ -11,6 +11,8 @@ import sys
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 GUARD_PATH = os.path.join(SCRIPT_DIR, "autopilot-guard.py")
+MAX_STOP_RETRIES = 3
+RETRY_FILE_NAME = "stop-hook-retries.json"
 
 
 def _load_guard():
@@ -21,7 +23,37 @@ def _load_guard():
     return module
 
 
-def _build_reason(state: dict[str, object]) -> str:
+def _headless_enabled() -> bool:
+    if os.environ.get("PSPO_HEADLESS", "").strip() in {"1", "true", "yes"}:
+        return True
+    return "--headless" in sys.argv
+
+
+def _retry_path(cwd: str) -> str:
+    return os.path.join(cwd, ".pspo-agent", "runtime", RETRY_FILE_NAME)
+
+
+def _load_retries(cwd: str) -> dict:
+    path = _retry_path(cwd)
+    try:
+        with open(path, encoding="utf-8") as handle:
+            data = json.load(handle)
+        if isinstance(data, dict):
+            return data
+    except (OSError, json.JSONDecodeError):
+        pass
+    return {}
+
+
+def _save_retries(cwd: str, data: dict) -> None:
+    path = _retry_path(cwd)
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path, "w", encoding="utf-8") as handle:
+        json.dump(data, handle, ensure_ascii=False, indent=2)
+        handle.write("\n")
+
+
+def _build_reason(state: dict[str, object], headless: bool) -> str:
     phase = state.get("phase", "inactive")
     next_action = state.get("next_action", "")
     gate_status = str(state.get("gate_status", "") or "").strip().lower()
@@ -63,6 +95,13 @@ def _build_reason(state: dict[str, object]) -> str:
                 "no se ha abierto la skill operacional correspondiente.\n\n"
                 f'Siguiente accion valida: Skill("{next_plan_publish_skill}")'
             )
+        if headless:
+            return (
+                "Autopilot headless ya dejo los artefactos listos. No uses "
+                "AskUserQuestion. Continua automaticamente por la rama "
+                "'Planificar y publicar' o cierra con un resumen estructurado.\n\n"
+                f"Siguiente accion valida: {next_action or 'Skill(\"pspo-agent:team\")'}"
+            )
         return (
             "Autopilot ya dejo los artefactos listos, pero aun no ha abierto la "
             "gate final interactiva.\n\n"
@@ -81,6 +120,17 @@ def _build_reason(state: dict[str, object]) -> str:
     return ""
 
 
+def _emit_block(reason: str) -> None:
+    print(json.dumps({
+        "decision": "block",
+        "reason": reason,
+        "hookSpecificOutput": {
+            "hookEventName": "Stop",
+            "additionalContext": reason,
+        },
+    }, ensure_ascii=False))
+
+
 def main() -> int:
     try:
         data = json.load(sys.stdin)
@@ -90,9 +140,11 @@ def main() -> int:
     cwd = os.path.abspath(data.get("cwd") or os.getcwd())
     guard = _load_guard()
     state = guard.compute_state(cwd, ensure_scaffold=True)
-    phase = state.get("phase", "inactive")
+    phase = str(state.get("phase", "inactive") or "inactive")
     gate_status = str(state.get("gate_status", "") or "").strip().lower()
     branch_skill = str(state.get("branch_skill", "") or "").strip()
+    headless = _headless_enabled()
+    stop_hook_active = bool(data.get("stop_hook_active"))
 
     if phase == "inactive":
         return 0
@@ -100,12 +152,30 @@ def main() -> int:
         return 0
     if phase == "product-ready" and gate_status in {"review", "plan-publish"} and branch_skill:
         return 0
+    if headless and phase == "product-ready" and gate_status in {"", "pending", "done"}:
+        return 0
 
-    reason = _build_reason(state)
+    reason = _build_reason(state, headless=headless)
     if not reason:
         return 0
 
-    print(json.dumps({"decision": "block", "reason": reason}, ensure_ascii=False))
+    retries = _load_retries(cwd)
+    phase_retries = int(retries.get(phase, 0) or 0)
+    if stop_hook_active:
+        phase_retries += 1
+        retries[phase] = phase_retries
+        retries["last_reason"] = reason
+        _save_retries(cwd, retries)
+        if phase_retries >= MAX_STOP_RETRIES:
+            diagnostic = (
+                f"Autopilot alcanzo el limite de {MAX_STOP_RETRIES} reintentos "
+                f"del hook Stop en la fase '{phase}'. Se permite detener para evitar "
+                f"un bucle infinito. Ultimo diagnostico: {reason}"
+            )
+            print(diagnostic, file=sys.stderr)
+            return 0
+
+    _emit_block(reason)
     return 0
 
 

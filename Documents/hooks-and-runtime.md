@@ -18,15 +18,13 @@ Eventos usados:
 |---|---|---|---|
 | `Stop` | n/a | [`../hooks/scripts/autopilot-stop.py`](../hooks/scripts/autopilot-stop.py) | impide cortar `autopilot` antes de tiempo |
 | `PreToolUse` | `mcp__(plugin_pspo-agent_)?trello-client__.*` | [`../hooks/scripts/block-autopilot-trello.sh`](../hooks/scripts/block-autopilot-trello.sh) | Trello no entra antes de fase de producto |
-| `PreToolUse` | `mcp__(plugin_pspo-agent_)?trello-client__.*` | [`../hooks/scripts/check-env.sh`](../hooks/scripts/check-env.sh) | exige `.env` válido |
+| `PreToolUse` | `mcp__(plugin_pspo-agent_)?trello-client__.*` | [`../hooks/scripts/check-env.py`](../hooks/scripts/check-env.py) | exige credenciales en entorno o `.env` |
 | `PreToolUse` | `Bash` | [`../hooks/scripts/block-trello-bash.sh`](../hooks/scripts/block-trello-bash.sh) | bloquea Bash/WebFetch no permitidos |
 | `PreToolUse` | `WebFetch` | [`../hooks/scripts/block-trello-bash.sh`](../hooks/scripts/block-trello-bash.sh) | idem para `WebFetch` |
-| `PreToolUse` | `Agent` | [`../hooks/scripts/block-secret-prompt-leak.py`](../hooks/scripts/block-secret-prompt-leak.py) | evita fugas de secretos en prompts |
-| `PreToolUse` | `Agent` | [`../hooks/scripts/block-autopilot-agent.sh`](../hooks/scripts/block-autopilot-agent.sh) | bloquea delegaciones fuera del carril |
-| `PreToolUse` | `Task` | [`../hooks/scripts/block-secret-prompt-leak.py`](../hooks/scripts/block-secret-prompt-leak.py) | idem |
-| `PreToolUse` | `Task` | [`../hooks/scripts/block-autopilot-agent.sh`](../hooks/scripts/block-autopilot-agent.sh) | idem |
-| `PreToolUse` | `Read` | [`../hooks/scripts/block-autopilot-drift.sh`](../hooks/scripts/block-autopilot-drift.sh) | evita exploración lateral |
-| `PreToolUse` | `Read` | [`../hooks/scripts/warn-sensitive-read.sh`](../hooks/scripts/warn-sensitive-read.sh) | bloquea `.env` y avisa de lecturas sensibles |
+| `PreToolUse` | `Agent\|Task` | [`../hooks/scripts/block-secret-prompt-leak.py`](../hooks/scripts/block-secret-prompt-leak.py) | evita fugas de secretos en prompts |
+| `PreToolUse` | `Agent\|Task` | [`../hooks/scripts/block-autopilot-agent.sh`](../hooks/scripts/block-autopilot-agent.sh) | bloquea delegaciones fuera del carril |
+| `PreToolUse` | `Read\|Grep\|Edit` | [`../hooks/scripts/block-autopilot-drift.sh`](../hooks/scripts/block-autopilot-drift.sh) | evita exploración lateral |
+| `PreToolUse` | `Read\|Grep\|Edit` | [`../hooks/scripts/warn-sensitive-read.py`](../hooks/scripts/warn-sensitive-read.py) | bloquea `.env` y avisa de lecturas sensibles |
 | `PreToolUse` | `Glob` | [`../hooks/scripts/block-autopilot-drift.sh`](../hooks/scripts/block-autopilot-drift.sh) | evita globs amplios |
 | `PreToolUse` | `ToolSearch` | [`../hooks/scripts/block-autopilot-drift.sh`](../hooks/scripts/block-autopilot-drift.sh) | evita deriva |
 | `PreToolUse` | `TodoWrite` | [`../hooks/scripts/block-autopilot-drift.sh`](../hooks/scripts/block-autopilot-drift.sh) | evita deriva |
@@ -34,7 +32,7 @@ Eventos usados:
 | `PreToolUse` | `Skill` | [`../hooks/scripts/block-autopilot-skill.sh`](../hooks/scripts/block-autopilot-skill.sh) | fuerza el orden de skills |
 | `PreToolUse` | `AskUserQuestion` | [`../hooks/scripts/block-onboarding-credential-reask.py`](../hooks/scripts/block-onboarding-credential-reask.py) | evita volver a pedir credenciales |
 | `PostToolUse` | `AskUserQuestion` | [`../hooks/scripts/persist-autopilot-gate.py`](../hooks/scripts/persist-autopilot-gate.py) | guarda la rama elegida en la gate |
-| `PostToolUse` | `Write` | [`../hooks/scripts/check-gitignore.sh`](../hooks/scripts/check-gitignore.sh) | avisa si `.env` no está en `.gitignore` |
+| `PostToolUse` | `Write\|Edit` | [`../hooks/scripts/check-gitignore.py`](../hooks/scripts/check-gitignore.py) | avisa si `.env` no está en `.gitignore` |
 
 ## Scripts de runtime
 
@@ -106,6 +104,8 @@ Responsabilidades:
 ### `autopilot-stop.py`
 
 - bloquea `Stop` hasta que el flujo esté en un punto válido de salida
+- respeta `stop_hook_active` y un límite de reintentos por fase
+- en `PSPO_HEADLESS=1` no exige `AskUserQuestion`
 
 ## Ficheros runtime que miran los hooks
 

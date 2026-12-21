@@ -2,6 +2,42 @@
 
 > Nota de estado (2026-03-16): este changelog se conserva como historial de releases y se mantiene en orden descendente por versión. Las entradas antiguas describen el comportamiento de cada versión en su momento y pueden mencionar términos ya sustituidos, como `Sprint actual` o `team.csv`. La fuente de verdad del estado actual es `README.md` y `Documents/`.
 
+## [3.0.0] (21/12/2026)
+
+### Breaking changes
+
+- Las skills `skills/*/SKILL.md` son el entrypoint canonico de `/pspo-agent:*`. Se eliminan los 19 wrappers de `commands/`. `/pspo-agent:help` y `/pspo-agent:pspo` se conservan como skills.
+- `settings.json` pasa a `config/defaults.json`.
+- El transporte MCP por defecto es NDJSON. Se acepta `Content-Length` legado en la entrada y se responde con el mismo framing detectado.
+- Los hooks PreToolUse de bloqueo emiten `hookSpecificOutput.permissionDecision: "deny"` y salen con codigo `0`.
+- `plugin.json` deja de declarar `mcpServers`; `.mcp.json` se autodescubre.
+- `allowed-tools` usa `Agent` en lugar de `Task`.
+
+### Correcciones P0
+
+- El servidor MCP no aborta al arrancar si faltan `TRELLO_API_KEY` o `TRELLO_TOKEN`; las tools responden `isError: true` con indicacion de `/pspo-agent:onboarding`.
+- `initialize` negocia `protocolVersion` con el cliente o usa la ultima version soportada.
+- `tools/list` incluye `readOnlyHint`, `destructiveHint`, `idempotentHint` y `openWorldHint`.
+- El launcher solo lee `.env` del directorio de proyecto o de la raiz git, y el log de depuracion es opt-in (`PSPO_MCP_DEBUG=1`) con tope de tamano.
+- `check-env.py` consulta `os.environ` y despues `.env` del proyecto.
+- `autopilot-stop.py` respeta `stop_hook_active`, limita reintentos por fase y soporta `PSPO_HEADLESS=1`.
+- `hooks/run-hook.cmd` falla cerrado en hooks de seguridad si falta Python o bash.
+- `warn-sensitive-read.py` cubre `Read|Grep|Edit` y normaliza separadores Windows.
+
+### Modernizacion P1
+
+- Frontmatter de skills: `argument-hint`, `$ARGUMENTS`, `disable-model-invocation`, `user-invocable` y `disallowed-tools` donde aplica.
+- `hooks/hooks.json` unifica `Agent|Task`, amplia matchers sensibles y declara `timeout`.
+- `.mcp.json` usa `servers/run-mcp.cmd` para resolver `python3` o `python`.
+- Los agentes declaran `maxTurns`, `culture-guardian` usa `memory: project` y `publisher` restringe tools incluyendo el MCP de Trello, Notion y GitHub Projects.
+- Autopilot puede ejecutarse en headless para Claude Agent SDK.
+
+### Mantenibilidad P2
+
+- `onboarding` y `publish` quedan por debajo de 500 lineas; las guias de proveedor viven en `trello.md`, `notion.md` y `github.md`.
+- CI multiplataforma con `python -m unittest discover -s tests`.
+- Nuevo `tests/test_v3_structure.py` para manifiestos, skills, hooks y contrato MCP.
+
 ## v2.0.0 (22/07/2026)
 
 ### Nuevas funcionalidades

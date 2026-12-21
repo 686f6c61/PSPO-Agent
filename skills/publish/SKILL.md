@@ -1,12 +1,11 @@
 ---
 name: publish
 description: >
-  Publica historias de usuario aprobadas en el proveedor remoto activo.
-  Trello sigue siendo el carril completo mas maduro; Notion ya soporta
-  zero-template, cuerpo largo, asignacion por people y adjunto .md.
-  Siempre guarda localmente antes de publicar. Usar cuando el usuario pide
-  publicar las historias aprobadas.
-allowed-tools: Read, Grep, Glob, Write, Edit, Bash, Task, AskUserQuestion
+  Publica historias de usuario aprobadas en el proveedor remoto activo:
+  Trello, Notion o GitHub Projects. Siempre guarda localmente antes de
+  publicar. Usar cuando el usuario pide publicar las historias aprobadas.
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash, Agent, AskUserQuestion
+disable-model-invocation: true
 ---
 
 # /pspo-agent:publish -- Publicacion remota
@@ -37,7 +36,7 @@ Nota de arquitectura:
 
 ## Regla critica de ejecucion
 
-- En modo interactivo, la publicacion de Trello puede delegarse en el agente `publisher` mediante `Task`.
+- En modo interactivo, la publicacion de Trello puede delegarse en el agente `publisher` mediante `Agent`.
 - En modo `autopilot`, o si el backend remoto no esta disponible por MCP, esta skill puede ejecutar el fallback oficial directamente con `Bash`, usando SOLO:
   - `.pspo-agent/runtime/trello-fallback.sh`
   - `.pspo-agent/runtime/notion-fallback.sh`
@@ -81,136 +80,11 @@ Casos:
 - `github` -> sigue la ruta GitHub Projects de esta seccion
 - `local` -> no publiques remotamente; deja los artefactos en `docs/` y termina con un mensaje claro
 
-## Ruta Notion
-
-Si el proveedor activo es `notion`, usa esta ruta y NO sigas por la parte de Trello:
-
-### Prerequisitos de Notion
-
-- `NOTION_TOKEN` valido
-- `NOTION_PARENT_PAGE_ID` accesible
-- si existe `NOTION_DATABASE_ID`, debe seguir siendo valido
-
-Si falta algo, redirige a `/pspo-agent:onboarding`.
-
-### Flujo Notion
-
-1. Valida localmente:
-   - `docs/historias/HU-*.md`
-   - `docs/backlog.md`
-   - `docs/vision.md`
-2. Verifica acceso:
-   - `.pspo-agent/runtime/notion-fallback.sh env-status --pretty`
-   - `.pspo-agent/runtime/notion-fallback.sh verify-credentials --pretty`
-   - `.pspo-agent/runtime/notion-fallback.sh retrieve-page {NOTION_PARENT_PAGE_ID} --pretty`
-3. Si faltan `NOTION_PROJECT_PAGE_ID` o `NOTION_DATABASE_ID`:
-   - crea estructura zero-template con `.pspo-agent/runtime/notion-fallback.sh create-project --pretty`
-   - persiste IDs con `.pspo-agent/runtime/notion-fallback.sh save-project-targets --pretty`
-4. Garantiza el schema de dependencias:
-   - ejecuta `.pspo-agent/runtime/notion-fallback.sh ensure-dependency-relations --pretty`
-   - la base debe exponer `Bloqueada_por` y `Bloquea` como relacion dual
-5. Garantiza `HU-00`:
-   - sincroniza `docs/vision.md` con `.pspo-agent/runtime/notion-fallback.sh sync-vision-from-markdown --pretty`
-   - si no existe pagina de vision en el proyecto, debe crearla y persistir `NOTION_VISION_PAGE_ID`
-6. Carril principal recomendado:
-   - si ya tienes `docs/vision.md` y `docs/historias/HU-*.md`, usa `.pspo-agent/runtime/notion-fallback.sh sync-stories-from-folder --pretty`
-   - ese carril debe ejecutar `HU-00`, create/update de HUs, adjuntos y dependencias en dos pasadas
-   - el resultado debe reportar `unresolvedAssignments` y `attachmentSkips`
-   - ese carril debe dejar tambien `docs/publish-report.md` con el resumen local del lote Notion
-7. Carril diagnostico por HU:
-   - parsea la HU local con `.pspo-agent/runtime/notion-fallback.sh parse-story-markdown --pretty`
-   - sincroniza create/update + cuerpo largo + adjunto con `.pspo-agent/runtime/notion-fallback.sh sync-story-from-markdown --pretty`
-   - `sync-story-from-markdown` debe encapsular el carril base `find-story-page` -> `create-story-page` o `update-story-page` -> `upload-and-attach-markdown`
-   - recuerda que `sync-story-from-markdown` debe dejar tambien resuelto el equivalente a `.pspo-agent/runtime/notion-fallback.sh upload-and-attach-markdown --pretty`
-   - si el `.md` ya estaba adjunto, debe evitar re-subirlo y reportarlo como `attachmentSkips`
-   - usa `.pspo-agent/runtime/notion-fallback.sh resolve-user-by-email --pretty` solo si necesitas diagnosticar una asignacion no resuelta
-8. Segunda pasada por dependencias:
-   - resuelve cada dependencia por `HU-XX`
-   - sincroniza relaciones con `.pspo-agent/runtime/notion-fallback.sh sync-story-dependencies-from-markdown --pretty`
-   - `sync-story-dependencies-from-markdown` debe terminar delegando en `set-story-dependencies`
-   - la propiedad `Bloqueada_por` debe apuntar a las paginas de las HUs previas
-   - la propiedad `Bloquea` debe aparecer por la relacion dual
-9. Verifica resultado:
-   - la pagina existe
-   - el cuerpo largo tiene bloques
-   - `Documento_MD` tiene el `.md`
-   - `Asignado_a` tiene `people` si el email se resolvio
-   - `Bloqueada_por` y `Bloquea` reflejan dependencias reales cuando aplica
-   - si `unresolvedAssignments` no esta vacio, repórtalo como revision manual pendiente
-   - `docs/publish-report.md` existe y resume vision, HUs, asignaciones pendientes y adjuntos reutilizados
-
-### Reglas de negocio en Notion
-
-- El resumen corto vive en propiedades
-- El contenido largo vive en el cuerpo
-- El `.md` debe quedar adjunto
-- Si el usuario existe, la asignacion debe quedar en `people`
-- Las dependencias deben quedar en `relation`, no solo en texto
-- Si el email no se puede resolver, no mientas: marca la HU como pendiente de revision manual
-
-## Ruta GitHub Projects
-
-Si el proveedor activo es `github`, usa esta ruta y NO sigas por la parte de Trello:
-
-### Prerequisitos de GitHub
-
-- `gh` autenticado con scope `project`, o `GITHUB_TOKEN`/`GH_TOKEN` con scope `project`
-- `GITHUB_PROJECT_ID` (o `GITHUB_PROJECT_NUMBER`) persistido
-
-Si falta algo, redirige a `/pspo-agent:onboarding`.
-
-### Carril estricto de la ruta GitHub
-
-Usa SOLO el fallback oficial `.pspo-agent/runtime/github-fallback.sh ...`. Nunca `gh` suelto, curl, Fetch ni scripts ad hoc.
-
-### Flujo GitHub
-
-1. Valida localmente:
-   - `docs/historias/HU-*.md`
-   - `docs/backlog.md`
-   - `docs/vision.md`
-2. Verifica acceso:
-   - `.pspo-agent/runtime/github-fallback.sh env-status --pretty`
-   - `.pspo-agent/runtime/github-fallback.sh verify-credentials --pretty`
-   - si `hasProjectScope` es `false`, redirige a onboarding (el usuario debe ejecutar `gh auth refresh -s project`)
-3. Si falta `GITHUB_PROJECT_ID` o `GITHUB_PROJECT_NUMBER`:
-   - crea el Project v2 privado con `.pspo-agent/runtime/github-fallback.sh create-project --pretty`
-   - persiste IDs con `.pspo-agent/runtime/github-fallback.sh save-project-targets --pretty`
-4. Garantiza `HU-00`:
-   - sincroniza `docs/vision.md` con `.pspo-agent/runtime/github-fallback.sh sync-vision-from-markdown --pretty`
-5. Carril principal recomendado:
-   - si ya tienes `docs/vision.md` y `docs/historias/HU-*.md`, usa `.pspo-agent/runtime/github-fallback.sh sync-stories-from-folder --pretty`
-   - ese carril crea o actualiza cada HU como draft item sin duplicar (dedup por titulo `HU-XX`), mapea campo a campo los metadatos (Status, Prioridad, Talla, Horas, Sprint, Responsable) y ejecuta la segunda pasada de dependencias
-   - el resultado debe reportar `unresolvedAssignments`
-   - ese carril debe dejar tambien `docs/publish-report.md` con el mapeo campo a campo por HU
-6. Carril diagnostico por HU:
-   - parsea la HU local con `.pspo-agent/runtime/github-fallback.sh parse-story-markdown --pretty`
-   - localiza el item existente con `.pspo-agent/runtime/github-fallback.sh find-story-item --pretty`
-   - sincroniza create/update + cuerpo en bruto + campos con `.pspo-agent/runtime/github-fallback.sh sync-story-from-markdown --pretty`
-   - fija el estado con `.pspo-agent/runtime/github-fallback.sh set-story-status --pretty` si necesitas diagnosticarlo
-7. Verifica resultado:
-   - el item existe en el Project v2
-   - el cuerpo del item tiene el markdown EN BRUTO de la HU (incluida la DoD como task list `- [ ]`)
-   - cada campo esta relleno: Status, Prioridad, Talla, Horas, Sprint y Responsable
-   - si `unresolvedAssignments` no esta vacio, repórtalo como revision manual pendiente
-   - `docs/publish-report.md` existe y resume el mapeo campo a campo y las asignaciones pendientes
-
-### Reglas de negocio en GitHub
-
-- El cuerpo del draft item lleva el markdown en bruto de la HU (no hay adjunto: los draft items no admiten ficheros); GitHub renderiza Mermaid y la DoD como task list
-- Cada metadato va a SU campo: Status, Prioridad, Talla, Horas, Sprint y Responsable. Nada de volcar todo en el cuerpo
-- El `Responsable` (texto) es siempre `Nombre (email)`; ademas se asigna el usuario real de GitHub cuando el CSV de equipo aporta la columna opcional `github` con el login
-- La asignacion en GitHub necesita el login de GitHub: si no hay login, la HU se reporta como asignacion pendiente
-- Las dependencias `HU-XX` se resuelven a item ids como trazabilidad (los draft items no admiten relaciones nativas)
-- La API no permite crear vistas: el README del proyecto documenta el tablero por Status y la tabla por Sprint para crearlas a mano
-
-Solo si el proveedor activo es `trello`, aplica desde aqui la ruta Trello original.
-
-Para la estructura exacta de cada tarjeta (titulo, descripcion resumida, adjunto y checklists), lee el fichero `card-format.md` de esta skill.
+Ruta Notion: lee `notion.md`. Ruta GitHub Projects: lee `github.md`. Ruta Trello: lee `trello.md` y `card-format.md`. Solo si el proveedor activo es `trello`, aplica desde aqui la ruta Trello original.
 
 ## Contrato obligatorio con `publisher`
 
-Cuando prepares el `Task` hacia `publisher`, el prompt DEBE dejar cerrados estos puntos:
+Cuando prepares el `Agent` hacia `publisher`, el prompt DEBE dejar cerrados estos puntos:
 
 1. Herramienta de creacion correcta: **`create-cards`**, nunca `create-card`.
 2. Payload correcto para nuevas tarjetas:

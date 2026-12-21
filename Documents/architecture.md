@@ -6,8 +6,7 @@ PSPO Agent sigue esta cadena:
 
 ```mermaid
 flowchart LR
-    A["Slash command"] --> B["Command file"]
-    B --> C["Skill"]
+    A["Slash command"] --> C["Skill"]
     C --> D["Agent (si aplica)"]
     C --> E["Write/Edit local"]
     C --> P["publish-provider runtime"]
@@ -20,7 +19,6 @@ flowchart LR
 
 Piezas principales:
 
-- comandos: [`../commands/`](../commands/)
 - skills: [`../skills/`](../skills/)
 - agentes: [`../agents/`](../agents/)
 - selector de proveedor: [`../hooks/scripts/publish-provider.py`](../hooks/scripts/publish-provider.py)
@@ -36,10 +34,10 @@ Archivo:
 Declara:
 
 - nombre, versión, homepage, keywords
-- `mcpServers` (apunta a `.mcp.json`)
+- `userConfig.headless` opcional; las credenciales siguen en `.env` y `os.environ`
 
-Los comandos, skills y agentes NO se listan en el manifiesto: Claude Code los
-autodescubre desde los directorios estándar `commands/`, `skills/` y `agents/`.
+`.mcp.json` se autodescubre. Las skills y agentes NO se listan en el manifiesto: Claude Code los
+autodescubre desde los directorios estándar `skills/` y `agents/`.
 Añadir un componente nuevo solo requiere crear el fichero en su directorio.
 
 ## Dos modos de operación
@@ -48,7 +46,6 @@ Añadir un componente nuevo solo requiere crear el fichero en su directorio.
 
 Entrada habitual:
 
-- [`../commands/start.md`](../commands/start.md)
 - [`../skills/start/SKILL.md`](../skills/start/SKILL.md)
 
 Recorrido típico:
@@ -71,7 +68,6 @@ flowchart TD
 
 Entrada:
 
-- [`../commands/autopilot.md`](../commands/autopilot.md)
 - [`../skills/autopilot/SKILL.md`](../skills/autopilot/SKILL.md)
 
 Recorrido real:

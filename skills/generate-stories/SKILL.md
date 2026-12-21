@@ -5,7 +5,7 @@ description: >
   a partir del contexto del descubrimiento. Se encadena automaticamente despues de
   que el descubrimiento ha sido confirmado. Usar cuando el usuario pide generar
   o ampliar historias de usuario.
-allowed-tools: Read, Grep, Glob, Write, Edit, Task, AskUserQuestion
+allowed-tools: Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
 ---
 
 # /pspo-agent:generate-stories -- Generacion de historias de usuario
@@ -49,7 +49,7 @@ Antes de generar, revisa:
 
 1. **Contexto confirmado:** Los puntos clave que el usuario confirmo (usuario, problema, resultado, restricciones, fuera de alcance).
 2. **Historias existentes:** Lee `docs/historias/` y `docs/backlog.md` si existen, para evitar duplicados y mantener coherencia en la numeracion.
-3. **Configuracion:** Lee `${CLAUDE_PLUGIN_ROOT}/settings.json` para los parametros de generacion (formato, escenarios minimos, tamano maximo).
+3. **Configuracion:** Lee `${CLAUDE_PLUGIN_ROOT}/config/defaults.json` para los parametros de generacion (formato, escenarios minimos, tamano maximo).
 4. **Plantillas:** Lee el fichero `templates.md` de esta skill para la plantilla base de historia y los ejemplos completos de referencia.
 
 ### Paso 2: Identificar roles de usuario

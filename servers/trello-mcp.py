@@ -3,9 +3,13 @@
 Servidor MCP para la integracion con la API de Trello.
 Plugin PSPO Agent para Claude Code.
 
-Protocolo: JSON-RPC 2.0 sobre stdio (Content-Length headers).
+Protocolo: JSON-RPC 2.0 sobre stdio en NDJSON (newline-delimited JSON).
+Acepta tambien el framing legado Content-Length en la entrada y responde
+con el mismo framing detectado. Por defecto responde NDJSON.
 Dependencias: ninguna (solo stdlib de Python 3.8+).
 """
+
+from __future__ import annotations
 
 import hashlib
 import json
@@ -14,7 +18,6 @@ import os
 import re
 import sys
 import time
-import tempfile
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -30,24 +33,46 @@ log = logging.getLogger("trello-mcp")
 log.setLevel(logging.INFO)
 log.propagate = False
 log.addHandler(logging.NullHandler())
-DEBUG_LOG = Path(tempfile.gettempdir()) / "pspo-agent-mcp-server.log"
+
+DEBUG_ENABLED = os.environ.get("PSPO_MCP_DEBUG", "").strip().lower() in {"1", "true", "yes"}
+DEBUG_LOG_MAX_BYTES = 256 * 1024
+SUPPORTED_PROTOCOL_VERSIONS = (
+    "2025-11-25",
+    "2025-06-18",
+    "2025-03-26",
+    "2024-11-05",
+)
+LATEST_PROTOCOL_VERSION = SUPPORTED_PROTOCOL_VERSIONS[0]
+MISSING_CREDENTIALS_MESSAGE = (
+    "Faltan TRELLO_API_KEY o TRELLO_TOKEN. "
+    "Ejecuta /pspo-agent:onboarding o define esas variables en el entorno "
+    "o en el fichero .env del proyecto."
+)
+
+
+def _debug_log_path() -> Path:
+    runtime_dir = Path.cwd() / ".pspo-agent" / "runtime"
+    return runtime_dir / "mcp-debug.log"
 
 
 def _debug_log(message: str) -> None:
+    if not DEBUG_ENABLED:
+        return
+    line = f"{datetime.now(timezone.utc).isoformat()} {message}\n"
     try:
-        DEBUG_LOG.parent.mkdir(parents=True, exist_ok=True)
-        with DEBUG_LOG.open("a", encoding="utf-8") as handle:
-            handle.write(f"{datetime.now(timezone.utc).isoformat()} {message}\n")
+        print(line.rstrip(), file=sys.stderr, flush=True)
+    except OSError:
+        pass
+    try:
+        log_path = _debug_log_path()
+        log_path.parent.mkdir(parents=True, exist_ok=True)
+        if log_path.exists() and log_path.stat().st_size > DEBUG_LOG_MAX_BYTES:
+            log_path.write_text("", encoding="utf-8")
+        with log_path.open("a", encoding="utf-8") as handle:
+            handle.write(line)
     except OSError:
         pass
 
-
-def _fatal_startup_error(message: str) -> None:
-    """Emite errores fatales de arranque a stderr sin activar logging continuo."""
-    try:
-        print(message, file=sys.stderr, flush=True)
-    except OSError:
-        pass
 
 # ---------------------------------------------------------------------------
 # Cliente HTTP para la API de Trello
@@ -1027,8 +1052,50 @@ TOOLS = [
 
 TOOL_MAP = {t["name"]: t for t in TOOLS}
 
+READ_ONLY_ANNOTATIONS = {
+    "readOnlyHint": True,
+    "destructiveHint": False,
+    "idempotentHint": True,
+    "openWorldHint": True,
+}
+WRITE_ANNOTATIONS = {
+    "readOnlyHint": False,
+    "destructiveHint": False,
+    "idempotentHint": False,
+    "openWorldHint": True,
+}
+DESTRUCTIVE_ANNOTATIONS = {
+    "readOnlyHint": False,
+    "destructiveHint": True,
+    "idempotentHint": True,
+    "openWorldHint": True,
+}
+TOOL_ANNOTATIONS = {
+    "verify-credentials": READ_ONLY_ANNOTATIONS,
+    "list-boards": READ_ONLY_ANNOTATIONS,
+    "get-board": READ_ONLY_ANNOTATIONS,
+    "get-card": READ_ONLY_ANNOTATIONS,
+    "search-cards": READ_ONLY_ANNOTATIONS,
+    "get-board-members": READ_ONLY_ANNOTATIONS,
+    "create-board": WRITE_ANNOTATIONS,
+    "create-cards": WRITE_ANNOTATIONS,
+    "add-checklist": WRITE_ANNOTATIONS,
+    "attach-file": WRITE_ANNOTATIONS,
+    "invite-member": WRITE_ANNOTATIONS,
+    "update-card": WRITE_ANNOTATIONS,
+    "manage-lists": DESTRUCTIVE_ANNOTATIONS,
+    "manage-labels": DESTRUCTIVE_ANNOTATIONS,
+}
+
+
+def negotiate_protocol_version(requested: object) -> str:
+    version = str(requested or "").strip()
+    if version in SUPPORTED_PROTOCOL_VERSIONS:
+        return version
+    return LATEST_PROTOCOL_VERSION
+
 # ---------------------------------------------------------------------------
-# Protocolo MCP (JSON-RPC 2.0 sobre stdio con Content-Length)
+# Protocolo MCP (JSON-RPC 2.0 sobre stdio NDJSON; Content-Length legado)
 # ---------------------------------------------------------------------------
 
 
@@ -1037,8 +1104,10 @@ class _StreamClosed(Exception):
 
 
 class MCPServer:
-    def __init__(self, client: TrelloClient):
+    def __init__(self, client: TrelloClient | None, credentials_error: str = ""):
         self._client = client
+        self._credentials_error = credentials_error
+        self._framing = "ndjson"
 
     def run(self):
         log.info("Servidor MCP iniciado. Esperando mensajes en stdin.")
@@ -1055,11 +1124,13 @@ class MCPServer:
             if response is not None:
                 self._write_message(response)
 
-    def _read_message(self):
-        # Leer en modo binario para que Content-Length (bytes) sea coherente
+    def _read_content_length_body(self, first_header: str):
         stdin = sys.stdin.buffer
         content_length = 0
-        header_lines = []
+        try:
+            content_length = int(first_header.split(":", 1)[1].strip())
+        except (IndexError, ValueError):
+            content_length = 0
         while True:
             line = stdin.readline()
             if not line:
@@ -1067,42 +1138,63 @@ class MCPServer:
             line_str = line.decode("utf-8", errors="replace").strip()
             if not line_str:
                 break
-            if len(header_lines) < 8:
-                header_lines.append(line_str[:200])
             if line_str.lower().startswith("content-length:"):
-                content_length = int(line_str.split(":", 1)[1].strip())
+                try:
+                    content_length = int(line_str.split(":", 1)[1].strip())
+                except (IndexError, ValueError):
+                    content_length = 0
 
-        if content_length == 0:
-            if header_lines:
-                _debug_log(
-                    "message-without-content-length "
-                    + " | ".join(header_lines)
-                )
-            log.warning("Mensaje recibido sin Content-Length o con longitud 0.")
+        if content_length <= 0:
+            log.warning("Mensaje Content-Length recibido con longitud 0.")
             return None
-
         if content_length > MAX_MESSAGE_SIZE:
             log.error("Mensaje demasiado grande: %d bytes (maximo %d).",
                        content_length, MAX_MESSAGE_SIZE)
-            stdin.read(content_length)  # Descartar datos
+            stdin.read(content_length)
             return None
-
         data = stdin.read(content_length)
         if not data:
             raise _StreamClosed()
-
         try:
             return json.loads(data.decode("utf-8"))
         except json.JSONDecodeError as e:
-            log.error("JSON malformado en mensaje entrante: %s", e)
+            log.error("JSON malformado en mensaje Content-Length: %s", e)
             return None
 
+    def _read_message(self):
+        stdin = sys.stdin.buffer
+        while True:
+            line = stdin.readline()
+            if not line:
+                raise _StreamClosed()
+            decoded = line.decode("utf-8", errors="replace")
+            stripped = decoded.strip()
+            if not stripped:
+                continue
+            if stripped.lower().startswith("content-length:"):
+                self._framing = "content-length"
+                return self._read_content_length_body(stripped)
+            self._framing = "ndjson"
+            if len(stripped.encode("utf-8")) > MAX_MESSAGE_SIZE:
+                log.error("Mensaje NDJSON demasiado grande.")
+                return None
+            try:
+                return json.loads(stripped)
+            except json.JSONDecodeError as e:
+                log.error("JSON malformado en mensaje NDJSON: %s", e)
+                return None
+
     def _write_message(self, msg: dict):
-        body = json.dumps(msg).encode("utf-8")
-        header = f"Content-Length: {len(body)}\r\n\r\n".encode("utf-8")
-        sys.stdout.buffer.write(header)
-        sys.stdout.buffer.write(body)
-        sys.stdout.buffer.flush()
+        body = json.dumps(msg, ensure_ascii=False)
+        if self._framing == "content-length":
+            encoded = body.encode("utf-8")
+            header = f"Content-Length: {len(encoded)}\r\n\r\n".encode("utf-8")
+            sys.stdout.buffer.write(header)
+            sys.stdout.buffer.write(encoded)
+            sys.stdout.buffer.flush()
+            return
+        sys.stdout.write(body + "\n")
+        sys.stdout.flush()
 
     def _make_response(self, req_id, result: dict) -> dict:
         return {"jsonrpc": "2.0", "id": req_id, "result": result}
@@ -1125,12 +1217,15 @@ class MCPServer:
             return None
 
         if method == "initialize":
+            requested = ""
+            if isinstance(params, dict):
+                requested = params.get("protocolVersion", "")
             return self._make_response(req_id, {
-                "protocolVersion": "2024-11-05",
+                "protocolVersion": negotiate_protocol_version(requested),
                 "capabilities": {"tools": {}},
                 "serverInfo": {
                     "name": "trello-client",
-                    "version": "1.0.0",
+                    "version": "3.0.0",
                 },
             })
 
@@ -1144,6 +1239,7 @@ class MCPServer:
                     "name": t["name"],
                     "description": t["description"],
                     "inputSchema": t["inputSchema"],
+                    "annotations": TOOL_ANNOTATIONS.get(t["name"], WRITE_ANNOTATIONS),
                 })
             return self._make_response(req_id, {"tools": tools_list})
 
@@ -1160,6 +1256,12 @@ class MCPServer:
             return self._make_response(req_id, {
                 "content": [{"type": "text",
                              "text": f"Herramienta no encontrada: {name}"}],
+                "isError": True,
+            })
+        if self._client is None:
+            message = self._credentials_error or MISSING_CREDENTIALS_MESSAGE
+            return self._make_response(req_id, {
+                "content": [{"type": "text", "text": message}],
                 "isError": True,
             })
         try:
@@ -1189,23 +1291,30 @@ def main():
         f"cwd={Path.cwd().resolve()}"
     )
 
-    if not api_key:
-        _fatal_startup_error("TRELLO_API_KEY no esta definida en las variables de entorno.")
-        _debug_log("main-missing-api-key")
-        sys.exit(1)
-    if not token:
-        _fatal_startup_error("TRELLO_TOKEN no esta definido en las variables de entorno.")
-        _debug_log("main-missing-token")
-        sys.exit(1)
+    client = None
+    credentials_error = ""
+    if not api_key or not token:
+        credentials_error = MISSING_CREDENTIALS_MESSAGE
+        _debug_log("main-missing-credentials")
+        try:
+            print(credentials_error, file=sys.stderr, flush=True)
+        except OSError:
+            pass
+    else:
+        try:
+            client = TrelloClient(api_key, token)
+        except ValueError as e:
+            credentials_error = (
+                f"{e} Ejecuta /pspo-agent:onboarding o corrige TRELLO_API_KEY "
+                "y TRELLO_TOKEN en el entorno o en el fichero .env del proyecto."
+            )
+            _debug_log(f"main-invalid-creds error={e}")
+            try:
+                print(credentials_error, file=sys.stderr, flush=True)
+            except OSError:
+                pass
 
-    try:
-        client = TrelloClient(api_key, token)
-    except ValueError as e:
-        _fatal_startup_error(str(e))
-        _debug_log(f"main-invalid-creds error={e}")
-        sys.exit(1)
-
-    server = MCPServer(client)
+    server = MCPServer(client, credentials_error=credentials_error)
     server.run()
 
 

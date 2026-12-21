@@ -2,6 +2,7 @@
 name: update
 description: "Comprueba y aplica actualizaciones del plugin PSPO Agent. Usar cuando el usuario pide actualizar el plugin o comprobar si hay version nueva."
 allowed-tools: Read, Grep, Glob, Bash, AskUserQuestion
+disable-model-invocation: true
 ---
 
 # Actualizar PSPO Agent

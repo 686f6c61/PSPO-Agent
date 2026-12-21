@@ -23,7 +23,7 @@ set -euo pipefail
 
 REPO="686f6c61/PSPO-Agent"
 PLUGIN_NAME="pspo-agent"
-VERSION="2.0.0"
+VERSION="3.0.0"
 
 # -- Colores ----------------------------------------------------------------
 

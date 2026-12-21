@@ -1,6 +1,6 @@
 # PSPO Agent
 
-Plugin no oficial de Product Owner profesional para Claude Code. Analisis de requisitos, descubrimiento de producto, historias de usuario con criterios Given/When/Then, asignacion operativa, mapa de dependencias, planificacion de sprint con factor de productividad por agentes IA, y publicacion remota en Trello, Notion o GitHub Projects.
+Plugin no oficial de Product Owner profesional para Claude Code, alineado con la especificacion 2026 y el Claude Agent SDK. Analisis de requisitos, descubrimiento de producto, historias de usuario con criterios Given/When/Then, asignacion operativa, mapa de dependencias, planificacion de sprint con factor de productividad por agentes IA, y publicacion remota en Trello, Notion o GitHub Projects.
 
 [![Landing de PSPO Agent](public/landing-es.png)](https://pspo-agent.com)
 
@@ -63,12 +63,41 @@ La documentación de esta capa vive en:
 - [`Documents/notion-integration.md`](./Documents/notion-integration.md)
 - [`Documents/github-projects-integration.md`](./Documents/github-projects-integration.md)
 
+## Novedades v3.0.0
+
+- Transporte MCP NDJSON, negociacion de `protocolVersion` y anotaciones en `tools/list`.
+- El servidor MCP permanece vivo si faltan credenciales y responde `isError: true`.
+- Hooks PreToolUse con el contrato oficial `hookSpecificOutput`.
+- Skills como entrypoint canonico de `/pspo-agent:*` (sin wrappers en `commands/`).
+- Modo headless (`PSPO_HEADLESS=1` o `--headless`) para Claude Agent SDK.
+
+Ejemplo de uso headless con Claude Agent SDK:
+
+```python
+from claude_agent_sdk import ClaudeAgentOptions, query
+
+options = ClaudeAgentOptions(
+    plugins=[{"type": "local", "path": "/ruta/al/plugin/PSPO-Agent"}],
+    env={"PSPO_HEADLESS": "1", "TRELLO_API_KEY": "...", "TRELLO_TOKEN": "..."},
+)
+```
+
+## Migracion v2 → v3
+
+- Sustituye cualquier referencia a `commands/*.md` por `skills/*/SKILL.md`.
+- `settings.json` pasa a `config/defaults.json`.
+- Los hooks de bloqueo ya no usan `exit 2`; emiten JSON y salen con `0`.
+- El MCP responde NDJSON por defecto y acepta `Content-Length` legado en la entrada.
+- `/pspo-agent:help` y `/pspo-agent:pspo` siguen disponibles como skills.
+
 ## Skills disponibles
 
 | Skill | Comando | Descripcion |
 |-------|---------|-------------|
 | analyze | `/pspo-agent:analyze` | Analiza un documento crudo (brief, email, PRD) hasta alcanzar un 80% de claridad en 8 categorias. |
 | start | `/pspo-agent:start` | Punto de entrada. Detecta configuracion y redirige al flujo correcto. |
+| pspo | `/pspo-agent:pspo` | Alias del punto de entrada. |
+| help | `/pspo-agent:help` | Catalogo de skills disponibles. |
 | onboarding | `/pspo-agent:onboarding` | Asistente guiado: proveedor remoto (Trello, Notion o GitHub Projects), credenciales y destino de publicacion. |
 | discovery | `/pspo-agent:discovery` | Preguntas de descubrimiento desde cero (sin documento de partida). |
 | generate-stories | `/pspo-agent:generate-stories` | Genera historias con criterios de aceptacion Given/When/Then. |
@@ -91,7 +120,7 @@ La documentación de esta capa vive en:
 |--------|----------------|
 | requirement-analyst | Interroga documentos hasta alcanzar claridad suficiente para generar historias. |
 | product-owner | Descubrimiento de producto, generacion de historias y validacion. |
-| publisher | Publicacion operativa en Trello; Notion y GitHub Projects usan fallback oficial zero-template desde la skill `publish`. |
+| publisher | Publicacion operativa en Trello, Notion y GitHub Projects. |
 | sprint-planner | DoD, equipo, capacidad con factor IA y planificacion de sprint. |
 | culture-guardian | Revisor de estilo: normas RAE, tono profesional, aprende del proyecto. |
 | senior-auditor | Auditoria de fondo: completitud, coherencia, HU que faltan/sobran. |
@@ -133,23 +162,23 @@ Backend primario: la CLI `gh` (`gh api graphql`); fallback a GraphQL directo con
 
 | Hook | Evento | Funcion |
 |------|--------|---------|
-| check-env.sh | PreToolUse (MCP trello-client) | Bloquea llamadas MCP si faltan credenciales en .env |
+| check-env.py | PreToolUse (MCP trello-client) | Bloquea llamadas MCP si faltan credenciales en el entorno o en .env |
 | block-autopilot-trello.sh | PreToolUse (MCP trello-client) | Impide publicar en Trello antes de la gate final de autopilot |
 | block-trello-bash.sh | PreToolUse (Bash, WebFetch) | Bloquea acceso directo a Trello fuera del MCP |
-| block-secret-prompt-leak.py | PreToolUse (Agent, Task) | Impide que se filtren credenciales en prompts de subagentes |
-| block-autopilot-agent.sh | PreToolUse (Agent, Task) | Restringe delegaciones fuera del carril de autopilot |
-| block-autopilot-drift.sh | PreToolUse (Read, Glob, ToolSearch, TodoWrite) | Evita exploracion lateral durante autopilot |
-| warn-sensitive-read.sh | PreToolUse (Read) | Avisa cuando se intenta leer .env u otros ficheros sensibles |
+| block-secret-prompt-leak.py | PreToolUse (Agent\|Task) | Impide que se filtren credenciales en prompts de subagentes |
+| block-autopilot-agent.sh | PreToolUse (Agent\|Task) | Restringe delegaciones fuera del carril de autopilot |
+| block-autopilot-drift.sh | PreToolUse (Read\|Grep\|Edit, Glob, ToolSearch, TodoWrite) | Evita exploracion lateral durante autopilot |
+| warn-sensitive-read.py | PreToolUse (Read\|Grep\|Edit) | Avisa cuando se intenta leer .env u otros ficheros sensibles |
 | persist-active-skill.py | PreToolUse (Skill) | Persiste la skill activa en el runtime |
 | block-autopilot-skill.sh | PreToolUse (Skill) | Valida que la skill invocada corresponde a la fase de autopilot |
 | block-onboarding-credential-reask.py | PreToolUse (AskUserQuestion) | Evita volver a pedir credenciales ya configuradas |
 | persist-autopilot-gate.py | PostToolUse (AskUserQuestion) | Persiste la decision de la gate final de autopilot |
-| check-gitignore.sh | PostToolUse (Write) | Verifica que .env esta en .gitignore |
+| check-gitignore.py | PostToolUse (Write\|Edit) | Verifica que .env esta en .gitignore |
 | autopilot-stop.py | Stop | Impide cerrar el flujo autopilot antes de materializar los artefactos |
 
 ## Configuracion
 
-El fichero `settings.json` permite personalizar el comportamiento del plugin:
+El fichero `config/defaults.json` permite personalizar el comportamiento del plugin:
 
 | Parametro | Defecto | Descripcion |
 |-----------|---------|-------------|
@@ -173,10 +202,11 @@ pspo-agent/
 │   ├── plugin.json
 │   └── marketplace.json
 ├── agents/                  # 6 agentes especializados
-├── skills/                  # 18 skills
+├── skills/                  # 20 skills canonicas
 ├── servers/
-│   ├── trello-mcp.py        # Servidor MCP Trello
+│   ├── trello-mcp.py        # Servidor MCP Trello (NDJSON)
 │   ├── trello-mcp-launcher.py
+│   ├── run-mcp.cmd          # wrapper portable Windows/Unix
 │   ├── trello-fallback.py   # Fallback oficial Trello
 │   ├── notion-fallback.py   # Fallback oficial Notion
 │   └── github-fallback.py   # Fallback oficial GitHub Projects
@@ -189,7 +219,7 @@ pspo-agent/
 ├── public/                  # imagenes del README
 ├── .mcp.json
 ├── .env.example
-├── settings.json
+├── config/defaults.json
 ├── install.sh               # Instalador Linux/macOS
 ├── install.ps1              # Instalador Windows
 ├── uninstall.sh
@@ -201,8 +231,8 @@ pspo-agent/
 El plugin esta construido sobre la especificacion oficial de plugins de Claude Code
 (el ecosistema del Agent SDK de Anthropic) y sigue sus buenas practicas publicadas:
 
-- **Manifiesto minimo con autodescubrimiento:** `plugin.json` solo declara metadatos y
-  `mcpServers`; comandos, skills y agentes se descubren desde los directorios estandar,
+- **Manifiesto minimo con autodescubrimiento:** `plugin.json` solo declara metadatos;
+  `.mcp.json`, skills y agentes se descubren desde los directorios estandar,
   asi que anadir un componente no exige tocar el manifiesto.
 - **Validacion estricta:** `claude plugin validate . --strict` pasa sin avisos, tanto para
   el manifiesto del plugin como para el del marketplace.
@@ -211,10 +241,10 @@ El plugin esta construido sobre la especificacion oficial de plugins de Claude C
 - **Hooks con el esquema vigente:** decisiones `permissionDecision` en PreToolUse, gate de
   `Stop` para autopilot, y envoltorio poliglota `run-hook.cmd` para que los guardarrailes
   funcionen igual en Linux, macOS y Windows.
-- **MCP en Python puro:** servidor JSON-RPC sobre stdio con stdlib exclusivamente, sin
+- **MCP en Python puro:** servidor JSON-RPC NDJSON sobre stdio con stdlib exclusivamente, sin
   dependencias que instalar.
-- **Verificacion continua:** 514 tests (unitarios, contenido, protocolo MCP end-to-end y
-  runtime de hooks) que se ejecutan con `pytest` antes de cada release.
+- **Verificacion continua:** suite `unittest` (unitarios, contenido, protocolo MCP end-to-end,
+  runtime de hooks y validacion estructural v3) en Linux, macOS y Windows.
 
 ## Desinstalacion
 

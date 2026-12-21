@@ -7,9 +7,15 @@ set -euo pipefail
 
 emit_block() {
     local message="$1"
-    echo "BLOCKED" >&2
-    echo "$message" >&2
-    echo "$message"
+    local py="${PY:-}"
+    if [ -z "${py}" ]; then
+        py="$(command -v python3 || command -v python || true)"
+    fi
+    if [ -z "${py}" ]; then
+        echo "BLOCKED: ${message}" >&2
+        exit 1
+    fi
+    "${py}" -c 'import json,sys; print(json.dumps({"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":sys.argv[1]}}, ensure_ascii=False))' "$message"
 }
 
 # Resolver interprete de Python sin depender de 'python3' (en Windows suele ser
@@ -59,18 +65,18 @@ case "${phase}" in
         ;;
     prepare-context)
         emit_block "En /pspo-agent:autopilot no lances skills todavia. Primero usa Glob(\".pspo-agent/inbox/*\") para preparar el contexto runtime."
-        exit 2
+        exit 0
         ;;
     delegate-product-phase)
         if [[ "${SKILL_NAME}" == "pspo-agent:product-phase" ]]; then
             exit 0
         fi
         emit_block "Ya existe .pspo-agent/runtime/autopilot-context.md. La siguiente skill valida es Skill(\"pspo-agent:product-phase\")."
-        exit 2
+        exit 0
         ;;
     product-phase-active)
         emit_block "La fase de producto sigue activa. No abras otra skill hasta que product-phase deje los artefactos de docs/ y marque su estado en runtime."
-        exit 2
+        exit 0
         ;;
     product-ready)
         ;;
@@ -79,7 +85,7 @@ esac
 case "${gate_status}" in
     ""|pending)
         emit_block "Autopilot ya termino la fase de producto. Antes de abrir otra skill debes resolver la gate final con AskUserQuestion y elegir 'Revisar historias' o 'Planificar y publicar'."
-        exit 2
+        exit 0
         ;;
     review)
         case "${SKILL_NAME}" in
@@ -89,7 +95,7 @@ case "${gate_status}" in
                 ;;
         esac
         emit_block "La rama elegida es 'Revisar historias'. No vuelvas a product-phase ni abras skills laterales. La continuacion valida empieza en Skill(\"pspo-agent:validate\")."
-        exit 2
+        exit 0
         ;;
     plan-publish)
         case "${SKILL_NAME}" in
@@ -99,7 +105,7 @@ case "${gate_status}" in
                 ;;
         esac
         emit_block "La rama elegida es 'Planificar y publicar'. No vuelvas a product-phase ni abras validate. La continuacion valida es onboarding/team si faltan prerequisitos y luego assign -> dependencies -> sprint-plan -> publish."
-        exit 2
+        exit 0
         ;;
     done)
         clear_branch_skill

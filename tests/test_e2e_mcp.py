@@ -6,9 +6,11 @@ por stdin y lee las respuestas por stdout. No hay mocks.
 
 Verifica:
 - Protocolo completo: initialize -> tools/list -> ping -> tools/call
+- Handshake NDJSON real y framing Content-Length legado
+- Anotaciones MCP en tools/list
+- Arranque sin credenciales con isError en tools/call
 - Las 14 herramientas responden correctamente ante errores de validacion
 - Resiliencia: JSON malformado, herramientas inexistentes, IDs invalidos
-- Consistencia: Content-Length coincide con el body
 - UTF-8 multibyte: tildes y enes no corrompen el protocolo
 - Mensajes rapidos consecutivos no se pierden
 """
@@ -26,34 +28,45 @@ VALID_TRELLO_ID = "507f1f77bcf86cd799439011"
 BAD_ID = "../../../etc/passwd"
 
 
-def send_message(proc, msg):
-    body = json.dumps(msg).encode("utf-8")
-    header = f"Content-Length: {len(body)}\r\n\r\n".encode("utf-8")
-    proc.stdin.write(header + body)
+def send_message(proc, msg, framing="ndjson"):
+    body = json.dumps(msg, ensure_ascii=False).encode("utf-8")
+    if framing == "content-length":
+        header = f"Content-Length: {len(body)}\r\n\r\n".encode("utf-8")
+        proc.stdin.write(header + body)
+    else:
+        proc.stdin.write(body + b"\n")
     proc.stdin.flush()
 
 
-def read_message(proc):
-    content_length = 0
-    while True:
-        line = proc.stdout.readline()
-        if not line:
+def read_message(proc, framing="ndjson"):
+    if framing == "content-length":
+        content_length = 0
+        while True:
+            line = proc.stdout.readline()
+            if not line:
+                return None
+            line_str = line.decode("utf-8").strip()
+            if not line_str:
+                break
+            if line_str.lower().startswith("content-length:"):
+                content_length = int(line_str.split(":", 1)[1].strip())
+        if content_length == 0:
             return None
-        line_str = line.decode("utf-8").strip()
-        if not line_str:
-            break
-        if line_str.lower().startswith("content-length:"):
-            content_length = int(line_str.split(":", 1)[1].strip())
-    if content_length == 0:
+        body = proc.stdout.read(content_length)
+        return json.loads(body.decode("utf-8"))
+    line = proc.stdout.readline()
+    if not line:
         return None
-    body = proc.stdout.read(content_length)
-    return json.loads(body.decode("utf-8"))
+    return json.loads(line.decode("utf-8"))
 
 
-def start_server():
+def start_server(with_credentials=True):
     env = os.environ.copy()
-    env["TRELLO_API_KEY"] = VALID_API_KEY
-    env["TRELLO_TOKEN"] = VALID_TOKEN
+    env.pop("TRELLO_API_KEY", None)
+    env.pop("TRELLO_TOKEN", None)
+    if with_credentials:
+        env["TRELLO_API_KEY"] = VALID_API_KEY
+        env["TRELLO_TOKEN"] = VALID_TOKEN
     return subprocess.Popen(
         [sys.executable, SERVER_PATH],
         stdin=subprocess.PIPE,
@@ -111,6 +124,7 @@ class TestE2EProtocol(unittest.TestCase):
             self.assertEqual(resp["id"], 1)
             self.assertEqual(resp["result"]["serverInfo"]["name"], "trello-client")
             self.assertEqual(resp["result"]["protocolVersion"], "2024-11-05")
+            self.assertEqual(resp["result"]["serverInfo"]["version"], "3.0.0")
 
             # 2. Notification (no response expected)
             send_message(proc, {
@@ -146,6 +160,9 @@ class TestE2EProtocol(unittest.TestCase):
                                  f"inputSchema no es object en {t['name']}")
                 self.assertIn("properties", t["inputSchema"],
                               f"Falta properties en inputSchema de {t['name']}")
+                annotations = t.get("annotations") or {}
+                for hint in ("readOnlyHint", "destructiveHint", "idempotentHint", "openWorldHint"):
+                    self.assertIn(hint, annotations, f"Falta {hint} en {t['name']}")
 
             # 5. Ping
             send_message(proc, {
@@ -411,10 +428,8 @@ class TestE2EResilience(unittest.TestCase):
         try:
             init_server(proc)
 
-            # Enviar JSON malformado
-            bad_body = b'{not valid json at all}'
-            header = f"Content-Length: {len(bad_body)}\r\n\r\n".encode("utf-8")
-            proc.stdin.write(header + bad_body)
+            # Enviar JSON malformado en NDJSON
+            proc.stdin.write(b"{not valid json at all}\n")
             proc.stdin.flush()
 
             # El servidor debe seguir vivo: enviar un ping y esperar respuesta
@@ -467,60 +482,76 @@ class TestE2EResilience(unittest.TestCase):
         finally:
             stop_server(proc)
 
-    def test_content_length_consistency(self):
-        """Content-Length declarado coincide con bytes del body recibido."""
+    def test_ndjson_line_has_no_embedded_newline(self):
+        """Cada respuesta NDJSON es una sola linea JSON."""
         proc = start_server()
         try:
             init_server(proc)
-
             send_message(proc, {
                 "jsonrpc": "2.0", "id": 2,
                 "method": "tools/list", "params": {},
             })
-
-            # Leer header manualmente para verificar Content-Length
-            content_length = 0
-            while True:
-                line = proc.stdout.readline()
-                if not line:
-                    break
-                line_str = line.decode("utf-8").strip()
-                if not line_str:
-                    break
-                if line_str.lower().startswith("content-length:"):
-                    content_length = int(line_str.split(":", 1)[1].strip())
-
-            self.assertGreater(content_length, 0)
-            body = proc.stdout.read(content_length)
-            self.assertEqual(len(body), content_length,
-                             "Content-Length no coincide con bytes reales")
-
-            parsed = json.loads(body.decode("utf-8"))
+            line = proc.stdout.readline()
+            self.assertTrue(line.endswith(b"\n"))
+            parsed = json.loads(line.decode("utf-8"))
             self.assertEqual(len(parsed["result"]["tools"]), 14)
+        finally:
+            stop_server(proc)
 
+    def test_legacy_content_length_framing_still_works(self):
+        proc = start_server()
+        try:
+            send_message(proc, {
+                "jsonrpc": "2.0", "id": 1,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": "2025-06-18",
+                    "capabilities": {},
+                    "clientInfo": {"name": "test-e2e", "version": "1.0.0"},
+                },
+            }, framing="content-length")
+            resp = read_message(proc, framing="content-length")
+            self.assertEqual(resp["id"], 1)
+            self.assertEqual(resp["result"]["protocolVersion"], "2025-06-18")
+        finally:
+            stop_server(proc)
+
+    def test_unknown_protocol_version_falls_back_to_latest(self):
+        proc = start_server()
+        try:
+            send_message(proc, {
+                "jsonrpc": "2.0", "id": 1,
+                "method": "initialize",
+                "params": {
+                    "protocolVersion": "1999-01-01",
+                    "capabilities": {},
+                    "clientInfo": {"name": "test-e2e", "version": "1.0.0"},
+                },
+            })
+            resp = read_message(proc)
+            self.assertEqual(resp["result"]["protocolVersion"], "2025-11-25")
         finally:
             stop_server(proc)
 
 
 class TestE2EServerStartup(unittest.TestCase):
-    """El servidor arranca y falla correctamente segun las credenciales."""
+    """El servidor permanece vivo aunque falten credenciales."""
 
-    def test_missing_api_key_exits(self):
-        env = os.environ.copy()
-        env.pop("TRELLO_API_KEY", None)
-        env.pop("TRELLO_TOKEN", None)
-        proc = subprocess.Popen(
-            [sys.executable, SERVER_PATH],
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE, env=env,
-        )
-        proc.wait(timeout=5)
-        self.assertNotEqual(proc.returncode, 0)
-        stderr = proc.stderr.read().decode("utf-8", errors="replace")
-        self.assertIn("TRELLO_API_KEY", stderr)
-        stop_server(proc)
+    def test_missing_credentials_keeps_server_alive_and_returns_is_error(self):
+        proc = start_server(with_credentials=False)
+        try:
+            self.assertIsNone(proc.poll(), "El servidor no debe salir al arrancar sin credenciales")
+            resp = init_server(proc)
+            self.assertEqual(resp["id"], 1)
+            tool_resp = call_tool(proc, 2, "verify-credentials", {})
+            self.assertTrue(tool_resp["result"]["isError"])
+            text = tool_resp["result"]["content"][0]["text"]
+            self.assertIn("TRELLO_API_KEY", text)
+            self.assertIn("/pspo-agent:onboarding", text)
+        finally:
+            stop_server(proc)
 
-    def test_invalid_api_key_format_exits(self):
+    def test_invalid_api_key_format_keeps_server_alive(self):
         env = os.environ.copy()
         env["TRELLO_API_KEY"] = "not-hex"
         env["TRELLO_TOKEN"] = VALID_TOKEN
@@ -529,13 +560,16 @@ class TestE2EServerStartup(unittest.TestCase):
             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, env=env,
         )
-        proc.wait(timeout=5)
-        self.assertNotEqual(proc.returncode, 0)
-        stderr = proc.stderr.read().decode("utf-8", errors="replace")
-        self.assertIn("formato invalido", stderr)
-        stop_server(proc)
+        try:
+            resp = init_server(proc)
+            self.assertEqual(resp["id"], 1)
+            tool_resp = call_tool(proc, 2, "list-boards", {})
+            self.assertTrue(tool_resp["result"]["isError"])
+            self.assertIn("formato invalido", tool_resp["result"]["content"][0]["text"])
+        finally:
+            stop_server(proc)
 
-    def test_invalid_token_format_exits(self):
+    def test_invalid_token_format_keeps_server_alive(self):
         env = os.environ.copy()
         env["TRELLO_API_KEY"] = VALID_API_KEY
         env["TRELLO_TOKEN"] = "bad-token"
@@ -544,11 +578,14 @@ class TestE2EServerStartup(unittest.TestCase):
             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, env=env,
         )
-        proc.wait(timeout=5)
-        self.assertNotEqual(proc.returncode, 0)
-        stderr = proc.stderr.read().decode("utf-8", errors="replace")
-        self.assertIn("formato invalido", stderr)
-        stop_server(proc)
+        try:
+            resp = init_server(proc)
+            self.assertEqual(resp["id"], 1)
+            tool_resp = call_tool(proc, 2, "list-boards", {})
+            self.assertTrue(tool_resp["result"]["isError"])
+            self.assertIn("formato invalido", tool_resp["result"]["content"][0]["text"])
+        finally:
+            stop_server(proc)
 
 
 class TestE2EPluginIntegrity(unittest.TestCase):
@@ -576,24 +613,20 @@ class TestE2EPluginIntegrity(unittest.TestCase):
             self.assertTrue(agent.endswith(".md"),
                             f"Fichero inesperado en agents/: {agent}")
 
-    def test_all_command_files_referenced_in_plugin_exist(self):
-        """Autodescubrimiento: commands/ solo debe contener ficheros .md."""
+    def test_commands_directory_is_absent(self):
+        """v3 consolida commands/ en skills/: el directorio ya no es el entrypoint."""
         commands_dir = os.path.join(PLUGIN_ROOT, "commands")
-        commands = os.listdir(commands_dir)
-        self.assertTrue(commands, "commands/ no puede estar vacio")
-        for cmd in commands:
-            self.assertTrue(cmd.endswith(".md"),
-                            f"Fichero inesperado en commands/: {cmd}")
+        self.assertFalse(os.path.isdir(commands_dir),
+                         "commands/ no debe existir; las skills son el entrypoint canonico")
 
     def test_mcp_server_script_exists(self):
         with open(os.path.join(PLUGIN_ROOT, ".mcp.json")) as f:
             mcp = json.load(f)["mcpServers"]
-        # La ruta usa ${CLAUDE_PLUGIN_ROOT}, extraemos el nombre del fichero
-        args = mcp["trello-client"]["args"]
-        script_name = os.path.basename(args[0].replace("${CLAUDE_PLUGIN_ROOT}/", ""))
-        script_path = os.path.join(PLUGIN_ROOT, "servers", script_name)
+        command = mcp["trello-client"]["command"].replace("${CLAUDE_PLUGIN_ROOT}/", "")
+        script_path = os.path.join(PLUGIN_ROOT, command)
         self.assertTrue(os.path.exists(script_path),
                         f"Script MCP no existe: {script_path}")
+        self.assertTrue(os.path.exists(os.path.join(PLUGIN_ROOT, "servers", "trello-mcp-launcher.py")))
 
     def test_hooks_scripts_referenced_exist(self):
         import shlex
@@ -620,13 +653,13 @@ class TestE2EPluginIntegrity(unittest.TestCase):
                                     f"Hook script no existe: hooks/scripts/{script}")
 
     def test_versions_consistent(self):
-        """La version debe ser la misma en plugin.json, settings.json y marketplace.json."""
+        """La version debe ser la misma en plugin.json, config/defaults.json y marketplace.json."""
         plugin_version = self.plugin["version"]
 
-        with open(os.path.join(PLUGIN_ROOT, "settings.json")) as f:
+        with open(os.path.join(PLUGIN_ROOT, "config/defaults.json")) as f:
             settings = json.load(f)
         self.assertEqual(settings["version"], plugin_version,
-                         "Version de settings.json no coincide con plugin.json")
+                         "Version de config/defaults.json no coincide con plugin.json")
 
         with open(os.path.join(PLUGIN_ROOT, ".claude-plugin", "marketplace.json")) as f:
             marketplace = json.load(f)
@@ -644,13 +677,13 @@ class TestE2EPluginIntegrity(unittest.TestCase):
                              f"Agente {agent} declara mcpServers, campo no soportado "
                              "que se ignora silenciosamente")
 
-    def test_publisher_does_not_restrict_tools(self):
-        """El publisher necesita las tools MCP de trello-client: una lista `tools`
-        restrictiva sin las tools mcp__... las excluiria."""
+    def test_publisher_restricts_tools_and_keeps_mcp_access(self):
+        """El publisher declara el minimo de tools, incluyendo las MCP de Trello."""
         with open(os.path.join(PLUGIN_ROOT, "agents", "publisher.md")) as f:
             frontmatter = f.read().split("---")[1]
-        self.assertNotIn("tools:", frontmatter,
-                         "publisher.md no debe restringir tools o perdera acceso al MCP")
+        self.assertIn("tools:", frontmatter)
+        self.assertIn("mcp__plugin_pspo-agent_trello-client__create-cards", frontmatter)
+        self.assertIn("Bash", frontmatter)
 
 
 if __name__ == "__main__":

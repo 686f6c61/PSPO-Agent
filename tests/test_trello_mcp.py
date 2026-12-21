@@ -581,6 +581,7 @@ class TestMCPProtocol(unittest.TestCase):
         self.assertEqual(response["id"], 1)
         self.assertIn("protocolVersion", response["result"])
         self.assertEqual(response["result"]["serverInfo"]["name"], "trello-client")
+        self.assertEqual(response["result"]["protocolVersion"], "2025-11-25")
 
     def test_handle_ping(self):
         server = self._make_server()
@@ -604,6 +605,9 @@ class TestMCPProtocol(unittest.TestCase):
         self.assertIn("get-card", names)
         self.assertIn("update-card", names)
         self.assertIn("get-board-members", names)
+        for tool in tools:
+            self.assertIn("annotations", tool)
+            self.assertIn("readOnlyHint", tool["annotations"])
 
     def test_handle_unknown_method(self):
         server = self._make_server()
@@ -663,17 +667,14 @@ class TestMCPReadWrite(unittest.TestCase):
         msg = {"jsonrpc": "2.0", "id": 1, "result": {"text": "tildes: aeiou"}}
         body_bytes = json.dumps(msg).encode("utf-8")
 
-        buf = io.BytesIO()
-        with patch("sys.stdout") as mock_stdout:
-            mock_stdout.buffer = buf
+        buf = io.StringIO()
+        with patch("sys.stdout", buf):
             server._write_message(msg)
 
         output = buf.getvalue()
-        header, body = output.split(b"\r\n\r\n", 1)
-        declared_length = int(header.decode().split(":")[1].strip())
-        self.assertEqual(declared_length, len(body))
-        parsed = json.loads(body.decode("utf-8"))
+        parsed = json.loads(output)
         self.assertEqual(parsed["result"]["text"], "tildes: aeiou")
+        self.assertTrue(output.endswith("\n"))
 
     def test_read_message_utf8(self):
         client = make_mock_client()
@@ -687,6 +688,19 @@ class TestMCPReadWrite(unittest.TestCase):
             result = server._read_message()
 
         self.assertEqual(result["method"], "ping")
+
+    def test_read_message_ndjson(self):
+        client = make_mock_client()
+        server = MCPServer(client)
+        msg = {"jsonrpc": "2.0", "id": 1, "method": "ping", "params": {}}
+        raw = (json.dumps(msg) + "\n").encode("utf-8")
+
+        with patch("sys.stdin") as mock_stdin:
+            mock_stdin.buffer = io.BytesIO(raw)
+            result = server._read_message()
+
+        self.assertEqual(result["method"], "ping")
+        self.assertEqual(server._framing, "ndjson")
 
     def test_read_message_multibyte(self):
         client = make_mock_client()

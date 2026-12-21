@@ -6,7 +6,7 @@ description: >
   onboarding si falta configuracion, o flujo normal de descubrimiento si todo
   esta listo. Ejecutar cuando el usuario quiere iniciar una sesion de trabajo
   de producto.
-allowed-tools: Read, Grep, Glob, Write, Edit, Bash, Task, AskUserQuestion
+allowed-tools: Read, Grep, Glob, Write, Edit, Bash, Agent, AskUserQuestion
 ---
 
 # /pspo-agent:start -- Punto de entrada

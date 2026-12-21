@@ -5,8 +5,11 @@ description: >
   alcanzar un 80% de claridad en 8 categorias. Sustituye al discovery cuando el
   usuario aporta un documento como punto de partida. Usar cuando el usuario pega
   texto o referencia un documento existente.
-allowed-tools: Read, Grep, Glob, Write, Edit, Task, AskUserQuestion
+allowed-tools: Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
+argument-hint: "Pega el texto del documento a analizar"
 ---
+Documento: $ARGUMENTS
+
 
 # /pspo-agent:analyze -- Analisis de requisitos
 

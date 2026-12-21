@@ -31,8 +31,8 @@ class TestSkillStructure(unittest.TestCase):
 
     def test_skill_count(self):
         skills = self._get_skill_files()
-        self.assertEqual(len(skills), 18,
-                         f"Se esperan 18 skills, hay {len(skills)}")
+        self.assertEqual(len(skills), 20,
+                         f"Se esperan 20 skills, hay {len(skills)}")
 
     def test_skill_names_unique(self):
         names = []
@@ -50,7 +50,7 @@ class TestSkillStructure(unittest.TestCase):
                     "validate", "publish", "save-docs", "update", "team",
                     "assign", "dependencies",
                     "sprint-plan", "export", "sprint-review", "analyze", "audit",
-                    "autopilot", "product-phase"}
+                    "autopilot", "product-phase", "help", "pspo"}
         actual = set()
         for path in self._get_skill_files():
             with open(path) as f:
@@ -98,16 +98,18 @@ class TestSkillStructure(unittest.TestCase):
                 continue
             self.assertIn("allowed-tools:", content,
                           f"Falta allowed-tools en {path}")
-            self.assertIn("Task", content.split("---", 2)[1],
-                          f"{path} delega en agentes pero no declara Task")
+            self.assertIn("Agent", content.split("---", 2)[1],
+                          f"{path} delega en agentes pero no declara Agent")
 
     def test_autopilot_does_not_declare_task_tool(self):
         path = os.path.join(SKILLS_DIR, "autopilot", "SKILL.md")
         with open(path) as f:
             content = f.read()
         self.assertIn("allowed-tools:", content)
+        self.assertNotIn("Agent", content.split("---", 2)[1],
+                         "autopilot no debe delegar con Agent; debe encadenar skills")
         self.assertNotIn("Task", content.split("---", 2)[1],
-                         "autopilot no debe delegar con Task; debe encadenar skills")
+                         "autopilot no debe declarar Task")
 
     def test_all_skills_share_common_voice(self):
         for path in self._get_skill_files():
@@ -152,11 +154,8 @@ class TestAgentStructure(unittest.TestCase):
         self.assertEqual(actual, expected)
 
     def test_agents_have_tools(self):
-        """Los agentes restringen tools salvo el publisher, que hereda todas
-        para poder usar las tools MCP de trello-client."""
+        """Todos los agentes, incluido publisher, restringen tools de forma explicita."""
         for path in self._get_agent_files():
-            if os.path.basename(path) == "publisher.md":
-                continue
             with open(path) as f:
                 content = f.read()
             self.assertIn("tools:", content,

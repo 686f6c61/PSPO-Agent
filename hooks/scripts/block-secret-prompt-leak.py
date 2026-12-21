@@ -63,9 +63,14 @@ def main() -> int:
         "Pasa solo la ruta del fichero .env o describe la operacion a realizar; "
         "los agentes y fallbacks oficiales no necesitan secretos literales."
     )
-    print(message, file=sys.stderr)
-    print(message)
-    return 2
+    print(json.dumps({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": message,
+        }
+    }, ensure_ascii=False))
+    return 0
 
 
 if __name__ == "__main__":

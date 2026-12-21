@@ -7,7 +7,7 @@ description: >
   discovery cuando el usuario aporta un documento de partida. Usar siempre que el
   usuario pegue o referencie un documento como punto de partida para el trabajo de producto.
 model: inherit
-color: cyan
+maxTurns: 40
 tools: Read, Grep, Glob, Write, Edit, AskUserQuestion
 ---
 

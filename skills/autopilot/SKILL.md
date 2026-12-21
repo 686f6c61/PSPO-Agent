@@ -6,9 +6,22 @@ description: >
   final. Usar cuando el usuario pide ejecutar el flujo de producto de forma
   autonoma a partir de una carpeta de instrucciones.
 allowed-tools: Read, Glob, Write, AskUserQuestion
+disable-model-invocation: true
+argument-hint: "Ruta de la carpeta de entrada (opcional). Por defecto: .pspo-agent/inbox"
 ---
 
 # /pspo-agent:autopilot -- Flujo por carpeta
+
+Si `$ARGUMENTS` esta vacio, usa directamente `.pspo-agent/inbox` como carpeta
+de entrada.
+
+Si `$ARGUMENTS` tiene valor, usa esa ruta literalmente.
+
+No preguntes por la ruta ni leas `.claude/settings.local.json` para deducirla.
+
+Si `PSPO_HEADLESS=1` o recibes `--headless`, no uses `AskUserQuestion`. Continua
+de forma programatica, persiste la gate como `plan-publish` cuando el producto
+este listo y termina con un resumen estructurado.
 
 ## Tu rol
 

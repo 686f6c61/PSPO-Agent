@@ -5,6 +5,7 @@
 Archivos principales:
 
 - launcher MCP: [`../servers/trello-mcp-launcher.py`](../servers/trello-mcp-launcher.py)
+- wrapper portable: [`../servers/run-mcp.cmd`](../servers/run-mcp.cmd)
 - servidor MCP: [`../servers/trello-mcp.py`](../servers/trello-mcp.py)
 - fallback oficial: [`../servers/trello-fallback.py`](../servers/trello-fallback.py)
 - registro MCP: [`../.mcp.json`](../.mcp.json)
@@ -15,8 +16,8 @@ Archivos principales:
 flowchart TD
     A["Skill / Agent"] --> B["trello-client MCP"]
     B --> C["trello-mcp-launcher.py"]
-    C --> D["Carga .env"]
-    D --> E["trello-mcp.py"]
+    C --> D["Carga .env del proyecto o git root"]
+    D --> E["trello-mcp.py NDJSON"]
     A --> F["trello-fallback.py"]
     F --> D
 ```

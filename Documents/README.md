@@ -25,14 +25,14 @@ PSPO Agent es un plugin no oficial de Claude Code que cubre el ciclo completo de
 
 ## Foto actual del plugin
 
-- `19` comandos registrados en [`../.claude-plugin/plugin.json`](../.claude-plugin/plugin.json)
-- `18` skills registradas en [`../.claude-plugin/plugin.json`](../.claude-plugin/plugin.json)
+- `20` skills canónicas en [`../skills/`](../skills/), autodescubiertas por Claude Code
+- entrypoints públicos `/pspo-agent:*`, incluidos `help` y `pspo`
 - `6` agentes especializados en [`../agents/`](../agents/)
 - `14` herramientas MCP de Trello en [`../servers/trello-mcp.py`](../servers/trello-mcp.py)
 - fallback oficial de Notion en [`../servers/notion-fallback.py`](../servers/notion-fallback.py)
 - fallback oficial de GitHub Projects en [`../servers/github-fallback.py`](../servers/github-fallback.py)
 - orquestación con hooks en [`../hooks/hooks.json`](../hooks/hooks.json)
-- configuración global en [`../settings.json`](../settings.json)
+- configuración global en [`../config/defaults.json`](../config/defaults.json)
 - distribución e instalación en [`../install.sh`](../install.sh) y [`../install.ps1`](../install.ps1)
 
 ## Cómo leer esta documentación
@@ -41,13 +41,13 @@ PSPO Agent es un plugin no oficial de Claude Code que cubre el ciclo completo de
    Definición de producto (baseline): problema, usuarios, alcance y criterios. Referencia histórica.
 
 1. [`configuration.md`](./configuration.md)
-   Configuración, instalación, `.env`, `settings.json`, `.mcp.json`, marketplace y desinstalación.
+   Configuración, instalación, `.env`, `config/defaults.json`, `.mcp.json`, marketplace y desinstalación.
 
 2. [`architecture.md`](./architecture.md)
    Arquitectura real del plugin, flujos interactivo y autopilot, runtime y artefactos.
 
 3. [`commands-skills-agents.md`](./commands-skills-agents.md)
-   Catálogo completo de comandos, skills y agentes con referencias a cada archivo.
+   Catálogo completo de skills y agentes con referencias a cada archivo.
 
 4. [`hooks-and-runtime.md`](./hooks-and-runtime.md)
    Todos los hooks, guardrails de autopilot y ficheros de estado en `.pspo-agent/runtime/`.
@@ -82,7 +82,7 @@ PSPO Agent es un plugin no oficial de Claude Code que cubre el ciclo completo de
 
 - Manifest del plugin: [`../.claude-plugin/plugin.json`](../.claude-plugin/plugin.json)
 - MCP configurado: [`../.mcp.json`](../.mcp.json)
-- Ajustes por defecto: [`../settings.json`](../settings.json)
+- Ajustes por defecto: [`../config/defaults.json`](../config/defaults.json)
 - Servidor MCP: [`../servers/trello-mcp.py`](../servers/trello-mcp.py)
 - Fallback oficial: [`../servers/trello-fallback.py`](../servers/trello-fallback.py)
 - Fallback oficial Notion: [`../servers/notion-fallback.py`](../servers/notion-fallback.py)

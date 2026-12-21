@@ -1,11 +1,11 @@
 ---
 name: sprint-review
 description: >
-  Cierra un sprint revisando el estado de las historias en Trello.
-  Evalua el cumplimiento de la Definition of Done por posicion de columna,
-  presenta un informe de resultados y archiva el sprint en docs/sprints/.
-  Usar cuando el usuario pide cerrar o revisar un sprint.
-allowed-tools: Read, Grep, Glob, Write, Task, AskUserQuestion
+  Cierra un sprint revisando el estado de las historias en el proveedor
+  remoto activo (Trello, Notion o GitHub Projects). Evalua el cumplimiento
+  de la Definition of Done, presenta un informe de resultados y archiva el
+  sprint en docs/sprints/. Usar cuando el usuario pide cerrar o revisar un sprint.
+allowed-tools: Read, Grep, Glob, Write, Agent, AskUserQuestion
 ---
 
 # /pspo-agent:sprint-review -- Revision y cierre de sprint

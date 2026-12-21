@@ -5,7 +5,7 @@ description: >
   para definir el problema, el usuario objetivo, las restricciones y el alcance
   antes de generar ninguna historia de usuario. Usar cuando el usuario describe
   una idea o necesidad de producto.
-allowed-tools: Read, Grep, Glob, Write, Edit, Task, AskUserQuestion
+allowed-tools: Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
 ---
 
 # /pspo-agent:discovery -- Descubrimiento de producto

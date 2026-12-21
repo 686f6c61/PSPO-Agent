@@ -1,8 +1,8 @@
 {
   "mcpServers": {
     "trello-client": {
-      "command": "python3",
-      "args": ["${CLAUDE_PLUGIN_ROOT}/servers/trello-mcp-launcher.py"]
+      "command": "${CLAUDE_PLUGIN_ROOT}/servers/run-mcp.cmd",
+      "args": []
     }
   }
 }

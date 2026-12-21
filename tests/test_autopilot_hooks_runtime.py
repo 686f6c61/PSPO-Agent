@@ -17,7 +17,7 @@ SECRET_AGENT_HOOK = os.path.join(
     PLUGIN_ROOT, "hooks", "scripts", "block-secret-prompt-leak.py"
 )
 WARN_READ_HOOK = os.path.join(
-    PLUGIN_ROOT, "hooks", "scripts", "warn-sensitive-read.sh"
+    PLUGIN_ROOT, "hooks", "scripts", "warn-sensitive-read.py"
 )
 PERSIST_SKILL_HOOK = os.path.join(
     PLUGIN_ROOT, "hooks", "scripts", "persist-active-skill.py"
@@ -25,6 +25,20 @@ PERSIST_SKILL_HOOK = os.path.join(
 
 
 class TestAutopilotHooksRuntime(unittest.TestCase):
+    def _deny_reason(self, result):
+        payload = json.loads(result.stdout)
+        return payload["hookSpecificOutput"]["permissionDecisionReason"]
+
+    def _assert_denied(self, result, *needles):
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        payload = json.loads(result.stdout)
+        output = payload["hookSpecificOutput"]
+        self.assertEqual(output["hookEventName"], "PreToolUse")
+        self.assertEqual(output["permissionDecision"], "deny")
+        reason = output["permissionDecisionReason"]
+        for needle in needles:
+            self.assertIn(needle, reason)
+
     def _run_drift_hook(self, workspace, tool_name, tool_input):
         payload = json.dumps({
             "tool_name": tool_name,
@@ -145,7 +159,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
             "tool_input": tool_input,
         })
         return subprocess.run(
-            [WARN_READ_HOOK],
+            ["python3", WARN_READ_HOOK],
             input=payload,
             text=True,
             capture_output=True,
@@ -180,7 +194,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Glob",
                 {"pattern": ".env*", "path": tmpdir},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("Primera accion valida", result.stdout)
             self.assertIn("env-status", result.stdout)
 
@@ -278,7 +292,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Bash",
                 {"command": f"find '{PLUGIN_ROOT}' -name 'onboarding*' -type f"},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("no uses Bash ni Fetch genericos", result.stdout)
 
     def test_start_blocks_generic_bash_before_env_status(self):
@@ -289,7 +303,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Bash",
                 {"command": "ls -la"},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("primera accion valida", result.stdout.lower())
             self.assertIn("trello-fallback.sh env-status", result.stdout)
 
@@ -305,7 +319,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                     "command": ".pspo-agent/runtime/trello-fallback.sh list-boards || curl -s https://api.trello.com/1/members/me/boards",
                 },
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("comando limpio y aislado", result.stdout)
 
     def test_start_blocks_toolsearch_after_bootstrap(self):
@@ -320,7 +334,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "ToolSearch",
                 {"query": "select:AskUserQuestion"},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("no uses ToolSearch", result.stdout)
 
     def test_publish_blocks_claude_local_files(self):
@@ -331,7 +345,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Glob",
                 {"pattern": "**/*.local.md"},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("no uses .claude", result.stdout.lower())
 
     def test_onboarding_blocks_reads_before_env_status(self):
@@ -344,7 +358,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Read",
                 {"file_path": os.path.join(tmpdir, ".env.example")},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("/pspo-agent:onboarding", result.stdout)
             self.assertIn("env-status", result.stdout)
 
@@ -361,7 +375,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Agent",
                 {"subagent_type": "Explore", "description": "Explorar workspace"},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("/pspo-agent:onboarding", result.stdout)
             self.assertIn("notion-fallback", result.stdout)
 
@@ -391,7 +405,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Glob",
                 {"pattern": "docs/**/*", "path": tmpdir},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("No leas docs, .claude, .env", result.stdout)
 
     def test_delegate_phase_blocks_any_extra_glob(self):
@@ -405,7 +419,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Glob",
                 {"pattern": ".pspo-agent/**/*.json", "path": tmpdir},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("La siguiente accion debe ser Skill", result.stdout)
 
     def test_delegate_phase_allows_runtime_context_read(self):
@@ -435,7 +449,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Glob",
                 {"pattern": ".claude/**/*", "path": tmpdir},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("Durante product-phase", result.stdout)
 
     def test_delegate_product_phase_allows_specific_docs_reads_when_skill_is_active(self):
@@ -476,7 +490,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Read",
                 {"file_path": brief_path},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertNotIn("Permission denied", result.stdout + result.stderr)
             self.assertIn("no vuelvas a leer la inbox", result.stdout)
 
@@ -493,7 +507,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Glob",
                 {"pattern": "docs/**/*", "path": tmpdir},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertNotIn("Permission denied", result.stdout + result.stderr)
             self.assertIn("no hagas barridos amplios de docs/", result.stdout)
 
@@ -510,7 +524,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "ToolSearch",
                 {"query": "TodoWrite"},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("Durante product-phase no uses ToolSearch", result.stdout)
 
     def test_prepare_context_blocks_generic_bash(self):
@@ -521,7 +535,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Bash",
                 {"command": "pwd"},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("no uses Bash durante el bootstrap", result.stdout)
 
     def test_product_ready_allows_generic_bash(self):
@@ -573,7 +587,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Read",
                 {"file_path": brief_path},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("AskUserQuestion", result.stdout)
 
     def test_autopilot_reentry_with_branch_selected_blocks_inbox_glob(self):
@@ -607,8 +621,8 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Glob",
                 {"pattern": ".pspo-agent/inbox/*", "path": tmpdir},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
-            self.assertIn('Skill("pspo-agent:onboarding")', result.stdout)
+            self._assert_denied(result)
+            self.assertIn('Skill("pspo-agent:onboarding")', self._deny_reason(result))
 
     def test_product_ready_allows_toolsearch_for_ask_user_question_only(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -661,7 +675,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Read",
                 {"file_path": brief_path},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("AskUserQuestion", result.stdout)
 
     def test_product_ready_allows_reads_once_gate_branch_is_selected(self):
@@ -726,8 +740,8 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Glob",
                 {"pattern": ".pspo-agent/inbox/*"},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
-            self.assertIn('Skill("pspo-agent:validate")', result.stdout)
+            self._assert_denied(result)
+            self.assertIn('Skill("pspo-agent:validate")', self._deny_reason(result))
 
     def test_plan_publish_gate_blocks_root_reads_until_downstream_skill_starts(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -752,8 +766,8 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Glob",
                 {"pattern": ".pspo-agent/inbox/*"},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
-            self.assertIn('Skill("pspo-agent:team")', result.stdout)
+            self._assert_denied(result)
+            self.assertIn('Skill("pspo-agent:team")', self._deny_reason(result))
 
     def test_onboarding_branch_blocks_env_read_and_points_to_env_status(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -765,7 +779,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Read",
                 {"file_path": env_path},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("trello-fallback.sh", result.stdout)
 
     def test_direct_onboarding_blocks_ask_user_question_when_notion_targets_exist(self):
@@ -813,7 +827,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Glob",
                 {"pattern": "/Users/00b/.claude/**/*"},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertTrue(
                 "Durante onboarding desde autopilot" in result.stdout
                 or "Autopilot ya tiene la rama 'Planificar y publicar' seleccionada" in result.stdout
@@ -849,7 +863,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Agent",
                 {"subagent_type": "Explore", "description": "Explorar plugin"},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("La unica delegacion valida es el agente publisher", result.stdout)
 
     def test_onboarding_branch_allows_publisher_agent(self):
@@ -914,7 +928,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Agent",
                 {"subagent_type": "pspo-agent:publisher", "description": "Publicar en Notion"},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("onboarding Notion", result.stdout)
             self.assertIn("notion-fallback.sh", result.stdout)
 
@@ -931,7 +945,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Agent",
                 {"subagent_type": "pspo-agent:requirement-analyst", "description": "Analizar brief"},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("Durante product-phase no uses Agent", result.stdout)
             self.assertIn("Write/Edit", result.stdout)
 
@@ -967,7 +981,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                     "prompt": "Usa list-boards para mostrar todos los tableros disponibles.",
                 },
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("no listes tableros", result.stdout.lower())
             self.assertIn("create-board", result.stdout)
 
@@ -994,7 +1008,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Bash",
                 {"command": ".pspo-agent/runtime/trello-fallback.sh list-boards"},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("no ejecutes list-boards", result.stdout.lower())
             self.assertIn("create-board", result.stdout)
 
@@ -1012,7 +1026,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                     ),
                 },
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("Nunca copies API keys ni tokens", result.stdout)
 
     def test_secret_agent_hook_allows_env_path_without_literals(self):
@@ -1055,7 +1069,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Bash",
                 {"command": "ls -la"},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("Durante onboarding desde autopilot", result.stdout)
 
     def test_product_phase_branch_blocks_mkdir_with_write_guidance(self):
@@ -1070,7 +1084,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Bash",
                 {"command": "mkdir -p docs/historias"},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("tampoco para mkdir", result.stdout.lower())
             self.assertIn("Write/Edit", result.stdout)
 
@@ -1110,8 +1124,8 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
             allowed = self._run_skill_hook(tmpdir, "pspo-agent:product-phase")
             blocked = self._run_skill_hook(tmpdir, "pspo-agent:validate")
             self.assertEqual(allowed.returncode, 0, allowed.stdout + allowed.stderr)
-            self.assertEqual(blocked.returncode, 2, blocked.stdout + blocked.stderr)
-            self.assertIn('Skill("pspo-agent:product-phase")', blocked.stdout)
+            self._assert_denied(blocked)
+            self.assertIn('Skill("pspo-agent:product-phase")', self._deny_reason(blocked))
 
     def test_product_ready_blocks_skill_until_gate_is_resolved(self):
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -1132,7 +1146,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
             with open(os.path.join(historias_dir, "HU-01-login.md"), "w", encoding="utf-8") as handle:
                 handle.write("# HU-01\n")
             result = self._run_skill_hook(tmpdir, "pspo-agent:validate")
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("AskUserQuestion", result.stdout)
 
     def test_review_gate_blocks_product_phase_reentry(self):
@@ -1156,7 +1170,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
             allowed = self._run_skill_hook(tmpdir, "pspo-agent:validate")
             blocked = self._run_skill_hook(tmpdir, "pspo-agent:product-phase")
             self.assertEqual(allowed.returncode, 0, allowed.stdout + allowed.stderr)
-            self.assertEqual(blocked.returncode, 2, blocked.stdout + blocked.stderr)
+            self._assert_denied(blocked)
             self.assertIn("Revisar historias", blocked.stdout)
             resumed = self._run_skill_hook(tmpdir, "pspo-agent:autopilot")
             self.assertEqual(resumed.returncode, 0, resumed.stdout + resumed.stderr)
@@ -1182,7 +1196,7 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
             allowed = self._run_skill_hook(tmpdir, "pspo-agent:assign")
             blocked = self._run_skill_hook(tmpdir, "pspo-agent:validate")
             self.assertEqual(allowed.returncode, 0, allowed.stdout + allowed.stderr)
-            self.assertEqual(blocked.returncode, 2, blocked.stdout + blocked.stderr)
+            self._assert_denied(blocked)
             self.assertIn("Planificar y publicar", blocked.stdout)
             resumed = self._run_skill_hook(tmpdir, "pspo-agent:autopilot")
             self.assertEqual(resumed.returncode, 0, resumed.stdout + resumed.stderr)
@@ -1258,9 +1272,9 @@ class TestAutopilotHooksRuntime(unittest.TestCase):
                 "Glob",
                 {"pattern": ".pspo-agent/inbox/*", "path": tmpdir},
             )
-            self.assertEqual(result.returncode, 2, result.stdout + result.stderr)
+            self._assert_denied(result)
             self.assertIn("Planificar y publicar", result.stdout)
-            self.assertIn('Skill("pspo-agent:onboarding")', result.stdout)
+            self.assertIn('Skill("pspo-agent:onboarding")', self._deny_reason(result))
 
     def test_autopilot_board_question_is_blocked_with_broader_wording(self):
         with tempfile.TemporaryDirectory() as tmpdir:
