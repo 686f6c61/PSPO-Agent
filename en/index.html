@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PSPO Agent | AI Product Owner inside Claude Code</title>
-  <meta name="description" content="Unofficial Product Owner plugin for Claude Code v3.0.0: 20 skills, headless mode for the Claude Agent SDK, NDJSON MCP, and publishing to Trello, Notion or GitHub Projects.">
+  <meta name="description" content="Unofficial Product Owner plugin for Claude Code v3.1.0: 15 visible skills, 6 agents, 39 native MCP tools, and publishing to Trello, Notion or GitHub Projects.">
   <meta name="robots" content="index, follow">
   <meta name="theme-color" content="#ffd84a">
   <meta name="author" content="686f6c61">
@@ -21,7 +21,7 @@
   <meta property="og:locale" content="en_US">
   <meta property="og:locale:alternate" content="es_ES">
   <meta property="og:title" content="PSPO Agent | AI Product Owner inside Claude Code">
-  <meta property="og:description" content="Your AI Product Owner inside Claude Code. v3.0.0: canonical skills, headless mode, and publishing to Trello, Notion or GitHub Projects.">
+  <meta property="og:description" content="Your AI Product Owner inside Claude Code. v3.1.0: a 15-skill catalog, native MCP, and publishing to Trello, Notion or GitHub Projects.">
   <meta property="og:url" content="https://pspo-agent.com/en/">
   <meta property="og:image" content="https://pspo-agent.com/assets/og-image.png">
   <meta property="og:image:width" content="1200">
@@ -29,7 +29,7 @@
   <meta property="og:image:alt" content="PSPO Agent, your AI Product Owner inside Claude Code">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="PSPO Agent | AI Product Owner inside Claude Code">
-  <meta name="twitter:description" content="v3.0.0: user stories, sprint planning, headless mode and publishing to Trello, Notion or GitHub Projects, from Claude Code.">
+  <meta name="twitter:description" content="v3.1.0: 15 visible skills, 548 tests and native MCP for Trello, Notion and GitHub Projects, from Claude Code.">
   <meta name="twitter:image" content="https://pspo-agent.com/assets/og-image.png">
   <meta name="twitter:image:alt" content="PSPO Agent, your AI Product Owner inside Claude Code">
   <script type="application/ld+json">
@@ -38,13 +38,13 @@
     "@type": "SoftwareApplication",
     "name": "PSPO Agent",
     "applicationCategory": "DeveloperApplication",
-    "operatingSystem": "Windows, macOS, Linux",
-    "softwareVersion": "3.0.0",
+    "operatingSystem": "Linux, macOS, Windows",
+    "softwareVersion": "3.1.0",
     "license": "https://opensource.org/licenses/MIT",
     "url": "https://pspo-agent.com/en/",
     "downloadUrl": "https://github.com/686f6c61/PSPO-Agent",
     "codeRepository": "https://github.com/686f6c61/PSPO-Agent",
-    "description": "Unofficial Product Owner plugin for Claude Code. Discovery, user stories, sprint planning with an AI factor, headless mode for the Claude Agent SDK, and publishing to Trello, Notion or GitHub Projects.",
+    "description": "Unofficial Product Owner plugin for Claude Code. Discovery, user stories, sprint planning with an AI factor, a catalog of 15 visible skills, and native MCP for Trello, Notion and GitHub Projects.",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
   }
   </script>
@@ -109,14 +109,14 @@
         <main id="contenido" tabindex="-1">
           <section class="hero" id="inicio">
             <div>
-              <p class="kicker">Unofficial plugin · v3.0.0 · MIT</p>
+              <p class="kicker">Unofficial plugin · v3.1.0 · MIT</p>
               <h1>Your AI Product <span class="hl">Owner</span></h1>
               <p class="lead">
                 PSPO Agent lives inside Claude Code, aligned with the 2026 specification
                 and the Claude Agent SDK. It discovers the product, writes stories with
                 Given/When/Then criteria, plans the sprint with an AI factor and publishes
-                to Trello, Notion or GitHub Projects. Skills are the entrypoint for
-                <code>/pspo-agent:*</code>.
+                through native MCP to Trello, Notion or GitHub Projects. The visible catalog
+                has 15 skills, including <code>/pspo-agent:sync</code> and <code>/pspo-agent:release-notes</code>.
               </p>
               <div class="cta-row">
                 <a class="btn" href="#install">Install now</a>
@@ -148,53 +148,53 @@
             <span><img src="../assets/claw-notion.svg" alt="" width="24" height="24">Notion</span>
             <span><img src="../assets/claw-github.svg" alt="" width="24" height="24">GitHub Projects</span>
             <span><img src="../assets/claw-python.svg" alt="" width="24" height="24">Python, zero dependencies</span>
-            <span><img src="../assets/claw-mcp.svg" alt="" width="24" height="24">MCP NDJSON</span>
+            <span><img src="../assets/claw-mcp.svg" alt="" width="24" height="24">Native MCP</span>
           </div>
 
           <section aria-labelledby="numbers-title">
             <h2 id="numbers-title" class="kicker">Plugin numbers</h2>
             <div class="stats">
-              <div class="stat"><b>20</b><span>skills</span></div>
+              <div class="stat"><b>15</b><span>visible skills</span></div>
               <div class="stat"><b>6</b><span>agents</span></div>
-              <div class="stat"><b>14</b><span>MCP tools</span></div>
-              <div class="stat"><b>530</b><span>tests</span></div>
+              <div class="stat"><b>39</b><span>MCP tools</span></div>
+              <div class="stat"><b>548</b><span>tests</span></div>
               <div class="stat"><b>3</b><span>operating systems</span></div>
             </div>
           </section>
 
           <section id="whats-new">
             <div class="sec-head">
-              <h2>What's new in <span class="hl">v3.0.0</span></h2>
-              <p>Alignment with Claude Code 2026 and the Claude Agent SDK. Full detail lives in the changelog and in <code>Documents/</code>.</p>
+              <h2>What's new in <span class="hl">v3.1.0</span></h2>
+              <p>A shorter catalog, native MCP on all three providers, and Python hooks. Full detail lives in the changelog and in <code>Documents/</code>.</p>
             </div>
             <div class="news">
               <article class="news-card">
-                <h3>Skills as the entrypoint</h3>
-                <p><code>/pspo-agent:*</code> commands map to <code>skills/*/SKILL.md</code>. The <code>commands/</code> wrappers were removed. <code>/pspo-agent:help</code> and <code>/pspo-agent:pspo</code> remain available as skills.</p>
+                <h3>Shorter visible catalog</h3>
+                <p><code>/pspo-agent:start</code> remains the entry point. <code>assign</code> and <code>dependencies</code> become phases of <code>sprint-plan</code>. <code>validate</code> owns review and the deep audit. New commands: <code>/pspo-agent:sync</code> and <code>/pspo-agent:release-notes</code>.</p>
               </article>
               <article class="news-card">
-                <h3>Headless mode</h3>
-                <p>Autopilot can run without <code>AskUserQuestion</code> through <code>PSPO_HEADLESS=1</code> or <code>--headless</code>, for the Claude Agent SDK. Credentials still come from <code>.env</code> and the environment.</p>
+                <h3>Native MCP</h3>
+                <p>Trello, Notion and GitHub Projects start through native MCP, with NDJSON, annotations and resilient startup. New tools: <code>get-card-checklists</code>, <code>get-sprint-status</code> and <code>sync-stories</code>.</p>
               </article>
               <article class="news-card">
-                <h3>NDJSON MCP</h3>
-                <p>The stdio server defaults to NDJSON, negotiates <code>protocolVersion</code> and publishes annotations on <code>tools/list</code>. If credentials are missing, it stays alive and returns <code>isError: true</code>.</p>
+                <h3>Sprint review</h3>
+                <p><code>sprint-review</code> covers Trello, Notion, GitHub Projects and local mode, and reads the real Definition of Done when the provider exposes it.</p>
               </article>
               <article class="news-card">
-                <h3>Hooks and safety</h3>
-                <p>PreToolUse blocks emit <code>hookSpecificOutput.permissionDecision: "deny"</code> and exit with code 0. Security hooks fail closed if Python or bash is missing.</p>
+                <h3>Native Python hooks</h3>
+                <p>Active hooks move to native Python. <code>hooks/run-hook.cmd</code> no longer depends on Git Bash. It tries <code>py -3</code>, <code>python3</code> and <code>python</code>, requires 3.10+, and fails closed without a valid interpreter.</p>
               </article>
               <article class="news-card">
-                <h3>Linux, macOS and Windows</h3>
-                <p>The <code>hooks/run-hook.cmd</code> wrapper and <code>servers/run-mcp.cmd</code> cover all three systems. The unittest suite runs in CI on Linux, macOS and Windows.</p>
+                <h3>Headless</h3>
+                <p>Autopilot recognizes <code>PSPO_HEADLESS=1</code>, <code>CLAUDE_PLUGIN_OPTION_HEADLESS</code> or <code>--headless</code>. In that mode it does not use <code>AskUserQuestion</code>. Credentials still come from <code>.env</code> and the environment.</p>
               </article>
               <article class="news-card">
-                <h3>v3 configuration</h3>
-                <p><code>settings.json</code> moved to <code>config/defaults.json</code>. <code>plugin.json</code> declares metadata and <code>userConfig.headless</code>; <code>.mcp.json</code> is auto-discovered.</p>
+                <h3>Six agents</h3>
+                <p><code>senior-auditor</code> audits read-only. <code>product-owner</code> and <code>sprint-planner</code> use project memory, as does <code>culture-guardian</code> (Haiku). <code>publisher</code> drives native MCP with Sonnet.</p>
               </article>
             </div>
             <div class="docs-cta">
-              <p>Read the full release history, including the v2 to v3 migration notes.</p>
+              <p>Read the full v3.1.0 release history in the changelog.</p>
               <a class="btn" href="https://github.com/686f6c61/PSPO-Agent/blob/main/CHANGELOG.md">View changelog</a>
             </div>
           </section>
@@ -216,53 +216,48 @@
                 <p><code>/pspo-agent:discovery</code> starts from scratch. <code>/pspo-agent:analyze</code> questions a brief, email or PRD until it reaches 80% clarity across 8 categories.</p>
               </li>
               <li class="step">
-                <h3>Stories and audit</h3>
-                <p>Stories use the As / I want / So that shape, then <code>/pspo-agent:audit</code> reviews them and validation happens one story at a time.</p>
+                <h3>Stories and review</h3>
+                <p>Stories use the As / I want / So that shape. <code>/pspo-agent:validate</code> owns the story-by-story review and the deep audit.</p>
               </li>
               <li class="step">
                 <h3>Team and sprint</h3>
-                <p>Assignment, dependencies and a sprint plan with DoD, effective hours and a configurable AI factor between 30% and 80%.</p>
+                <p><code>/pspo-agent:sprint-plan</code> folds in assignment and dependencies, then plans with DoD, effective hours and an AI factor between 30% and 80%.</p>
               </li>
               <li class="step">
                 <h3>Publish</h3>
-                <p>Trello, Notion, a private GitHub Project v2, or local <code>docs/</code> only. Summary, detail, dependencies and assignment when it can be resolved.</p>
+                <p>Native MCP on Trello, Notion or a private GitHub Project v2, or local <code>docs/</code> only. <code>/pspo-agent:sync</code> re-syncs the backlog without duplicates.</p>
               </li>
             </ol>
           </section>
 
           <section id="skills">
             <div class="sec-head">
-              <h2>20 canonical <span class="hl">skills</span></h2>
-              <p>19 public skills appear in <code>/pspo-agent:help</code>. <code>product-phase</code> is internal, not user-invocable, and is used by autopilot.</p>
+              <h2>15 visible <span class="hl">skills</span></h2>
+              <p><code>/pspo-agent:help</code> lists 15 user-invocable skills, including the new <code>/pspo-agent:sync</code> and <code>/pspo-agent:release-notes</code>. Seven more stay in the flow with <code>user-invocable: false</code>: <code>pspo</code>, <code>save-docs</code>, <code>assign</code>, <code>dependencies</code>, <code>audit</code>, <code>update</code> and <code>product-phase</code>.</p>
             </div>
             <div class="skill-grid">
-              <article class="skill-item"><code>/pspo-agent:start</code><p>Recommended entry point. Detects configuration and continues the right flow.</p></article>
-              <article class="skill-item"><code>/pspo-agent:pspo</code><p>Alias of the entry point.</p></article>
-              <article class="skill-item"><code>/pspo-agent:help</code><p>Catalog of available skills.</p></article>
-              <article class="skill-item"><code>/pspo-agent:onboarding</code><p>Remote provider, credentials and publishing target.</p></article>
-              <article class="skill-item"><code>/pspo-agent:discovery</code><p>Product discovery from scratch.</p></article>
+              <article class="skill-item"><code>/pspo-agent:start</code><p>Entry point. Detects configuration and continues the right flow.</p></article>
+              <article class="skill-item"><code>/pspo-agent:autopilot</code><p>Autonomous flow from a folder up to the final gate. Supports headless mode.</p></article>
+              <article class="skill-item"><code>/pspo-agent:onboarding</code><p>Sets up Trello, Notion, GitHub Projects or local mode.</p></article>
+              <article class="skill-item"><code>/pspo-agent:discovery</code><p>Product discovery from an idea.</p></article>
               <article class="skill-item"><code>/pspo-agent:analyze</code><p>Analyzes a brief, email or PRD until 80% clarity.</p></article>
               <article class="skill-item"><code>/pspo-agent:generate-stories</code><p>Stories with Given/When/Then acceptance criteria.</p></article>
-              <article class="skill-item"><code>/pspo-agent:validate</code><p>Story-by-story review: approve, reject or request changes.</p></article>
-              <article class="skill-item"><code>/pspo-agent:audit</code><p>Senior audit: completeness, coherence and gaps.</p></article>
-              <article class="skill-item"><code>/pspo-agent:save-docs</code><p>Saves product artifacts as local Markdown.</p></article>
-              <article class="skill-item"><code>/pspo-agent:team</code><p>Team setup from a CSV with dedication and AI agent usage.</p></article>
-              <article class="skill-item"><code>/pspo-agent:assign</code><p>Proposes and stores story assignment.</p></article>
-              <article class="skill-item"><code>/pspo-agent:dependencies</code><p>Dependencies, blockers and impact per person.</p></article>
-              <article class="skill-item"><code>/pspo-agent:sprint-plan</code><p>DoD, effective hours and capacity with an AI factor.</p></article>
-              <article class="skill-item"><code>/pspo-agent:sprint-review</code><p>Card status and DoD compliance.</p></article>
-              <article class="skill-item"><code>/pspo-agent:publish</code><p>Publishes to Trello, Notion or GitHub Projects.</p></article>
-              <article class="skill-item"><code>/pspo-agent:export</code><p>Export to CSV, JSON and Jira CSV.</p></article>
-              <article class="skill-item"><code>/pspo-agent:update</code><p>Checks for and applies plugin updates.</p></article>
-              <article class="skill-item"><code>/pspo-agent:autopilot</code><p>Autonomous flow up to the final gate. Supports headless mode.</p></article>
-              <article class="skill-item"><code>product-phase</code><p>Internal non-interactive lane for the product phase.</p></article>
+              <article class="skill-item"><code>/pspo-agent:validate</code><p>Review, deep audit and approval of stories.</p></article>
+              <article class="skill-item"><code>/pspo-agent:publish</code><p>Publishes approved stories to the active provider.</p></article>
+              <article class="skill-item"><code>/pspo-agent:team</code><p>Manages the project team.</p></article>
+              <article class="skill-item"><code>/pspo-agent:sprint-plan</code><p>Assigns work, maps dependencies and plans the sprint.</p></article>
+              <article class="skill-item"><code>/pspo-agent:sprint-review</code><p>Reviews and closes the sprint using the real DoD.</p></article>
+              <article class="skill-item"><code>/pspo-agent:sync</code><p>Live grooming and idempotent backlog re-sync.</p></article>
+              <article class="skill-item"><code>/pspo-agent:release-notes</code><p>Stakeholder release summary.</p></article>
+              <article class="skill-item"><code>/pspo-agent:export</code><p>Exports stories to CSV, JSON or Jira.</p></article>
+              <article class="skill-item"><code>/pspo-agent:help</code><p>Shows this visible catalog.</p></article>
             </div>
           </section>
 
           <section id="features">
             <div class="sec-head">
               <h2>What it actually does</h2>
-              <p>Capabilities from plugin v3.0.0: 20 skills, 6 agents, multi-provider publishing and headless execution.</p>
+              <p>Capabilities from plugin v3.1.0: 15 visible skills, 7 internal skills, 6 agents, native MCP on three providers and headless execution.</p>
             </div>
             <div class="features">
               <article class="feature">
@@ -283,17 +278,17 @@
               <article class="feature">
                 <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></div>
                 <h3>Remote publishing</h3>
-                <p>Trello through a first-party NDJSON MCP server, zero-template Notion, and a private GitHub Project v2. No duplicate titles. GitHub stories land as draft items with status and fields.</p>
+                <p>Native MCP on Trello (17 tools), Notion (11) and GitHub Projects (11). NDJSON, resilient startup and idempotent sync. On GitHub, draft items in a private Project v2.</p>
               </article>
               <article class="feature">
                 <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M13 2 3 14h7l-1 8 10-12h-7z"/></svg></div>
                 <h3>Autopilot and headless</h3>
-                <p>Drop instructions and a team CSV into <code>.pspo-agent/inbox</code>. The flow runs up to the final review gate; with <code>PSPO_HEADLESS=1</code> it skips <code>AskUserQuestion</code>.</p>
+                <p>Drop instructions and a team CSV into <code>.pspo-agent/inbox</code>. The flow runs up to the final review gate. With <code>PSPO_HEADLESS=1</code>, <code>CLAUDE_PLUGIN_OPTION_HEADLESS</code> or <code>--headless</code> it skips <code>AskUserQuestion</code>.</p>
               </article>
               <article class="feature">
                 <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 2 4 6v6c0 5 3.5 8.5 8 10 4.5-1.5 8-5 8-10V6z"/></svg></div>
                 <h3>Hook guardrails</h3>
-                <p>Credentials stay out of the chat, direct API calls are blocked, sensitive reads raise warnings and phase gates cannot be skipped. Official PreToolUse contract.</p>
+                <p>Security and autopilot hooks run on native Python, without Git Bash. They fail closed without a 3.10+ interpreter. Credentials stay out of the chat and phase gates cannot be skipped.</p>
               </article>
             </div>
           </section>
@@ -310,22 +305,22 @@
                   <li><b>1</b><span>A <code>/pspo-agent:*</code> slash command invokes the canonical skill.</span></li>
                   <li><b>2</b><span>The skill writes Markdown in <code>docs/</code> or delegates to an agent.</span></li>
                   <li><b>3</b><span><code>publish-provider.py</code> chooses Trello, Notion, GitHub or local.</span></li>
-                  <li><b>4</b><span>Trello uses a pure-Python NDJSON MCP server. Notion and GitHub use the official fallback.</span></li>
+                  <li><b>4</b><span>Trello, Notion and GitHub Projects run on native Python MCP. The official fallback is used only when MCP is unavailable.</span></li>
                   <li><b>5</b><span>Hooks watch credentials, autopilot and sensitive reads.</span></li>
                 </ul>
               </article>
               <div class="providers">
                 <article class="provider">
                   <h3>Trello</h3>
-                  <p>14 MCP tools: boards, lists, labels, cards, DoD checklists, attachments, members and invitations. NDJSON transport over stdio.</p>
+                  <p>17 MCP tools, including <code>get-card-checklists</code>, <code>get-sprint-status</code> and <code>sync-stories</code>. Boards, lists, labels, cards, DoD checklists, attachments and members. NDJSON transport over stdio.</p>
                 </article>
                 <article class="provider">
                   <h3>Notion and GitHub Projects</h3>
-                  <p>Zero-template flows. GitHub creates a private Project v2 and publishes each story as a draft item. Notion creates the project, vision and backlog. GitHub requires authenticated <code>gh</code> with the <code>project</code> scope, or <code>GITHUB_TOKEN</code>/<code>GH_TOKEN</code>.</p>
+                  <p>Native MCP: 11 tools on Notion and 11 on GitHub Projects, including <code>verify-credentials</code>, <code>sync-stories</code> and <code>get-sprint-status</code>. Zero-template flows. GitHub creates a private Project v2 and needs <code>gh</code> with the <code>project</code> scope, or <code>GITHUB_TOKEN</code>/<code>GH_TOKEN</code>.</p>
                 </article>
                 <article class="note">
                   <h3>Requirements</h3>
-                  <p>Claude Code, Python 3.8+ and, on Windows, Git for Windows. Linux, macOS and Windows. No npm, no pip and no build step.</p>
+                  <p>Claude Code and Python 3.10+ (<code>py -3</code>, <code>python3</code> or <code>python</code>). Linux, macOS and Windows, without Git Bash. No npm, no pip and no build step.</p>
                 </article>
               </div>
             </div>
@@ -353,7 +348,7 @@
               </div>
             </div>
             <div class="after-install">
-              First command: <code>/pspo-agent:start</code>. You can also enter with <code>/pspo-agent:pspo</code> or start the autonomous mode with <code>/pspo-agent:autopilot</code>. For the Claude Agent SDK: <code>PSPO_HEADLESS=1</code> or <code>--headless</code>.
+              First command: <code>/pspo-agent:start</code>. The visible catalog includes <code>/pspo-agent:sync</code> and <code>/pspo-agent:release-notes</code>. Autonomous mode: <code>/pspo-agent:autopilot</code>. Headless: <code>PSPO_HEADLESS=1</code>, <code>CLAUDE_PLUGIN_OPTION_HEADLESS</code> or <code>--headless</code>.
             </div>
             <div class="docs-cta">
               <p>Technical documentation lives in <code>Documents/</code>: architecture, configuration, integrations, hooks and security.</p>
@@ -365,7 +360,7 @@
             <div class="sec-row">
               <div class="sec-head">
                 <h2>A team of <span class="hl">6 agents</span></h2>
-                <p>Each phase is handled by a specialist. The style reviewer applies writing rules and a professional tone before showing the text.</p>
+                <p>Six specialists with a declared model and memory. <code>senior-auditor</code> works read-only. <code>product-owner</code>, <code>sprint-planner</code> and <code>culture-guardian</code> use project memory.</p>
               </div>
               <div class="claw">
                 <img src="../assets/claw-dod.svg" alt="Clawdia working with a Definition of Done note" width="310" height="220">
@@ -373,36 +368,36 @@
               </div>
             </div>
             <div class="agents">
-              <article class="agent"><strong><i class="po"></i>product-owner</strong><small>Discovery and stories</small></article>
-              <article class="agent"><strong><i class="ra"></i>requirement-analyst</strong><small>Document analysis</small></article>
-              <article class="agent"><strong><i class="pub"></i>publisher</strong><small>Trello, Notion and GitHub Projects</small></article>
-              <article class="agent"><strong><i class="sp"></i>sprint-planner</strong><small>Capacity, DoD and sprint</small></article>
-              <article class="agent"><strong><i class="cg"></i>culture-guardian</strong><small>Style and writing rules</small></article>
-              <article class="agent"><strong><i class="sa"></i>senior-auditor</strong><small>Completeness and coherence</small></article>
+              <article class="agent"><strong><i class="po"></i>product-owner</strong><small>Discovery, stories and validation · inherit · project memory</small></article>
+              <article class="agent"><strong><i class="ra"></i>requirement-analyst</strong><small>Document analysis until clarity is enough · inherit</small></article>
+              <article class="agent"><strong><i class="pub"></i>publisher</strong><small>Native MCP for Trello, Notion and GitHub Projects · sonnet</small></article>
+              <article class="agent"><strong><i class="sp"></i>sprint-planner</strong><small>DoD, capacity and sprint planning · inherit · project memory</small></article>
+              <article class="agent"><strong><i class="cg"></i>culture-guardian</strong><small>Style, RAE rules and professional tone · haiku · project memory</small></article>
+              <article class="agent"><strong><i class="sa"></i>senior-auditor</strong><small>Read-only substance audit · inherit</small></article>
             </div>
           </section>
 
           <section id="faq">
             <div class="sec-head">
               <h2>Frequently asked <span class="hl">questions</span></h2>
-              <p>Short answers taken from the v3.0.0 documentation.</p>
+              <p>Short answers taken from the v3.1.0 release.</p>
             </div>
             <div class="faq">
               <details>
-                <summary>Where did the commands go if <code>commands/</code> was removed?</summary>
-                <p>Skills are the canonical entrypoint. Keep using <code>/pspo-agent:start</code>, <code>/pspo-agent:help</code> and the rest of <code>/pspo-agent:*</code>.</p>
+                <summary>How many skills can I invoke?</summary>
+                <p><code>/pspo-agent:help</code> lists 15 user-invocable skills, including <code>/pspo-agent:sync</code> and <code>/pspo-agent:release-notes</code>. Seven internal skills (<code>pspo</code>, <code>save-docs</code>, <code>assign</code>, <code>dependencies</code>, <code>audit</code>, <code>update</code> and <code>product-phase</code>) remain available to the flow and to autopilot.</p>
               </details>
               <details>
                 <summary>How do I enable headless mode?</summary>
-                <p>Set <code>PSPO_HEADLESS=1</code> or pass <code>--headless</code> to autopilot. In that mode <code>AskUserQuestion</code> is not used. Credentials still come from <code>.env</code> and the environment.</p>
+                <p>Set <code>PSPO_HEADLESS=1</code>, <code>CLAUDE_PLUGIN_OPTION_HEADLESS</code> or pass <code>--headless</code> to autopilot. In that mode <code>AskUserQuestion</code> is not used. Credentials still come from <code>.env</code> and the environment.</p>
               </details>
               <details>
-                <summary>What changed in the Trello MCP server?</summary>
-                <p>The default transport is NDJSON. Legacy <code>Content-Length</code> input is still accepted. If credentials are missing, the server stays up and tools return <code>isError: true</code>.</p>
+                <summary>Which providers have native MCP?</summary>
+                <p>Trello, Notion and GitHub Projects: 17 tools on Trello, 11 on Notion and 11 on GitHub Projects (39 in total). Transport is NDJSON. If credentials are missing, the server stays up and tools return <code>isError: true</code>.</p>
               </details>
               <details>
-                <summary>Does it work on Windows?</summary>
-                <p>Yes. Git for Windows is required because hooks use its bash through <code>hooks/run-hook.cmd</code>. The installer is <code>install.ps1</code>.</p>
+                <summary>How does it start on Windows?</summary>
+                <p>With native Python 3.10 or newer (<code>py -3</code>, <code>python3</code> or <code>python</code>), without Git Bash. The installer is <code>install.ps1</code>. The same 548 tests cover Linux, macOS and Windows.</p>
               </details>
             </div>
           </section>
@@ -416,7 +411,7 @@
               <a href="https://github.com/686f6c61/PSPO-Agent/blob/main/Documents/README.md">Docs</a>
               <a href="https://github.com/686f6c61/PSPO-Agent/blob/main/CHANGELOG.md">Changelog</a>
               <a href="https://x.com/686f6c61">X</a>
-              <span>MIT · v3.0.0</span>
+              <span>MIT · v3.1.0</span>
             </div>
           </div>
           <p class="disclaimer">
