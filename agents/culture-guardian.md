@@ -6,7 +6,7 @@ description: >
   al usuario. Aplica normas RAE, castellano neutro, tono profesional y detallista.
   Lee los aprendizajes del proyecto de la memoria de Claude Code. Usar siempre que
   se genera contenido que el usuario va a leer.
-model: inherit
+model: haiku
 memory: project
 maxTurns: 20
 tools: Read, Grep, Glob, Write, Edit

@@ -51,9 +51,10 @@ Comprueba en orden:
 2. **Historias aprobadas:** existe al menos un fichero en `docs/historias/`?
    - Si no: "No hay historias aprobadas. Empieza por el descubrimiento." -> redirige a `/pspo-agent:discovery`.
 3. **Asignaciones operativas:** existe `docs/asignaciones.md`?
-   - Si no existe, redirige automaticamente a `/pspo-agent:assign` y vuelve aqui cuando termine.
+   - Si no existe, ejecuta internamente la fase de asignacion (`/pspo-agent:assign`) y vuelve aqui cuando termine.
 4. **Mapa de dependencias:** existe `docs/dependencias.md`?
-   - Si no existe, redirige automaticamente a `/pspo-agent:dependencies` y vuelve aqui cuando termine.
+   - Si no existe, ejecuta internamente la fase de dependencias (`/pspo-agent:dependencies`) y vuelve aqui cuando termine.
+   - `/pspo-agent:assign` y `/pspo-agent:dependencies` siguen disponibles para autopilot e invocaciones internas.
 5. **Definition of Done:** existe `docs/dod.md`?
    - Si no: ofrece configurarla (ver paso 1b).
 

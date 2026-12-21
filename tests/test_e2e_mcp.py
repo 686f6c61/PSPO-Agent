@@ -124,7 +124,7 @@ class TestE2EProtocol(unittest.TestCase):
             self.assertEqual(resp["id"], 1)
             self.assertEqual(resp["result"]["serverInfo"]["name"], "trello-client")
             self.assertEqual(resp["result"]["protocolVersion"], "2024-11-05")
-            self.assertEqual(resp["result"]["serverInfo"]["version"], "3.0.0")
+            self.assertEqual(resp["result"]["serverInfo"]["version"], "3.1.0")
 
             # 2. Notification (no response expected)
             send_message(proc, {
@@ -133,7 +133,7 @@ class TestE2EProtocol(unittest.TestCase):
                 "params": {},
             })
 
-            # 3. Tools list: 14 herramientas
+            # 3. Tools list: 15 herramientas
             send_message(proc, {
                 "jsonrpc": "2.0", "id": 2,
                 "method": "tools/list", "params": {},
@@ -141,11 +141,11 @@ class TestE2EProtocol(unittest.TestCase):
             resp = read_message(proc)
             self.assertEqual(resp["id"], 2)
             tools = resp["result"]["tools"]
-            self.assertEqual(len(tools), 14)
+            self.assertEqual(len(tools), 17)
             tool_names = {t["name"] for t in tools}
             expected = {
                 "verify-credentials", "list-boards", "get-board",
-                "get-card",
+                "get-card", "get-card-checklists", "get-sprint-status", "sync-stories",
                 "create-board", "manage-lists", "manage-labels",
                 "create-cards", "search-cards", "update-card", "add-checklist", "attach-file",
                 "get-board-members", "invite-member",
@@ -494,7 +494,7 @@ class TestE2EResilience(unittest.TestCase):
             line = proc.stdout.readline()
             self.assertTrue(line.endswith(b"\n"))
             parsed = json.loads(line.decode("utf-8"))
-            self.assertEqual(len(parsed["result"]["tools"]), 14)
+            self.assertEqual(len(parsed["result"]["tools"]), 17)
         finally:
             stop_server(proc)
 
@@ -683,7 +683,9 @@ class TestE2EPluginIntegrity(unittest.TestCase):
             frontmatter = f.read().split("---")[1]
         self.assertIn("tools:", frontmatter)
         self.assertIn("mcp__plugin_pspo-agent_trello-client__create-cards", frontmatter)
-        self.assertIn("Bash", frontmatter)
+        self.assertIn("mcp__plugin_pspo-agent_notion-client__sync-stories", frontmatter)
+        self.assertIn("mcp__plugin_pspo-agent_github-client__get-sprint-status", frontmatter)
+        self.assertNotIn("Bash", frontmatter)
 
 
 if __name__ == "__main__":

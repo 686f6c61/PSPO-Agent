@@ -4,6 +4,7 @@ description: >
   Alias del punto de entrada de PSPO Agent. Detecta configuracion y redirige
   al flujo correcto. Usar cuando el usuario invoca /pspo-agent:pspo.
 allowed-tools: Read, Grep, Glob, Write, Edit, Bash, Agent, AskUserQuestion
+user-invocable: false
 ---
 
 # /pspo-agent:pspo -- Alias de entrada

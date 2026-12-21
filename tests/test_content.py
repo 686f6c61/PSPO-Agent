@@ -40,12 +40,11 @@ class TestAgentFrontmatter(unittest.TestCase):
 # ---------------------------------------------------------------------------
 
 class TestCultureGuardianInvocation(unittest.TestCase):
-    """El culture-guardian debe invocarse en generate, validate y publish."""
+    """El culture-guardian se dispara en la gate de revision/publicacion."""
 
-    def test_invoked_in_generate_stories(self):
+    def test_not_invoked_on_every_generate_microstep(self):
         content = read_file("skills/generate-stories/SKILL.md")
-        self.assertIn("culture-guardian", content,
-                       "generate-stories no invoca a culture-guardian")
+        self.assertIn("No invoques `culture-guardian`", content)
 
     def test_invoked_in_validate(self):
         content = read_file("skills/validate/SKILL.md")
@@ -688,9 +687,9 @@ class TestHooksConfig(unittest.TestCase):
             "El matcher no cubre el esquema corto de nombres MCP")
 
     def test_block_trello_bash_script_exists(self):
-        path = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-trello-bash.sh")
+        path = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-trello-bash.py")
         self.assertTrue(os.path.exists(path),
-                         "Script block-trello-bash.sh no existe")
+                         "Script block-trello-bash.py no existe")
 
     def test_warn_sensitive_read_script_exists(self):
         path = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "warn-sensitive-read.py")
@@ -705,19 +704,19 @@ class TestHooksConfig(unittest.TestCase):
         self.assertIn(".pspo-agent/runtime/publish-provider.py .", content)
 
     def test_block_autopilot_agent_script_exists(self):
-        path = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-autopilot-agent.sh")
+        path = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-autopilot-agent.py")
         self.assertTrue(os.path.exists(path),
-                        "Script block-autopilot-agent.sh no existe")
+                        "Script block-autopilot-agent.py no existe")
 
     def test_block_autopilot_drift_script_exists(self):
-        path = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-autopilot-drift.sh")
+        path = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-autopilot-drift.py")
         self.assertTrue(os.path.exists(path),
-                        "Script block-autopilot-drift.sh no existe")
+                        "Script block-autopilot-drift.py no existe")
 
     def test_block_autopilot_skill_script_exists(self):
-        path = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-autopilot-skill.sh")
+        path = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-autopilot-skill.py")
         self.assertTrue(os.path.exists(path),
-                        "Script block-autopilot-skill.sh no existe")
+                        "Script block-autopilot-skill.py no existe")
 
     def test_persist_autopilot_gate_script_exists(self):
         path = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "persist-autopilot-gate.py")
@@ -725,9 +724,9 @@ class TestHooksConfig(unittest.TestCase):
                         "Script persist-autopilot-gate.py no existe")
 
     def test_block_autopilot_trello_script_exists(self):
-        path = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-autopilot-trello.sh")
+        path = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-autopilot-trello.py")
         self.assertTrue(os.path.exists(path),
-                        "Script block-autopilot-trello.sh no existe")
+                        "Script block-autopilot-trello.py no existe")
 
     def test_block_secret_prompt_leak_script_exists(self):
         path = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-secret-prompt-leak.py")
@@ -745,10 +744,10 @@ class TestHooksConfig(unittest.TestCase):
                         "Script autopilot-bootstrap.py no existe")
 
     def test_block_scripts_emit_actionable_message(self):
-        bash_hook = read_file("hooks/scripts/block-trello-bash.sh")
-        agent_hook = read_file("hooks/scripts/block-autopilot-agent.sh")
-        drift_hook = read_file("hooks/scripts/block-autopilot-drift.sh")
-        trello_hook = read_file("hooks/scripts/block-autopilot-trello.sh")
+        bash_hook = read_file("hooks/scripts/block-trello-bash.py")
+        agent_hook = read_file("hooks/scripts/block-autopilot-agent.py")
+        drift_hook = read_file("hooks/scripts/block-autopilot-drift.py")
+        trello_hook = read_file("hooks/scripts/block-autopilot-trello.py")
         secret_hook = read_file("hooks/scripts/block-secret-prompt-leak.py")
         guard_script = read_file("hooks/scripts/autopilot-guard.py")
         bootstrap_script = read_file("hooks/scripts/autopilot-bootstrap.py")
@@ -756,6 +755,8 @@ class TestHooksConfig(unittest.TestCase):
         self.assertIn("emit_block", agent_hook)
         self.assertIn("emit_block", drift_hook)
         self.assertIn("emit_block", trello_hook)
+        runtime = read_file("hooks/scripts/hook_runtime.py")
+        self.assertIn('encoding="utf-8"', runtime)
         self.assertIn("Nunca copies API keys ni tokens", secret_hook)
         self.assertIn("Trello, Notion o GitHub", secret_hook)
         self.assertIn("Usa Glob para listar", bash_hook)
@@ -763,7 +764,7 @@ class TestHooksConfig(unittest.TestCase):
         self.assertIn("notion-fallback.sh", bash_hook)
         self.assertIn("github-fallback.sh", bash_hook)
         self.assertIn("publish-provider.py", bash_hook)
-        self.assertIn("Skill(\\\"pspo-agent:product-phase\\\")", agent_hook)
+        self.assertIn("pspo-agent:product-phase", agent_hook)
         self.assertIn("pspo-agent:product-phase", agent_hook)
         self.assertIn("notion-fallback.sh verify-credentials", agent_hook)
         self.assertIn("github-fallback.sh verify-credentials", agent_hook)

@@ -6,6 +6,7 @@ description: >
   e impacto operativo sobre las personas asignadas. Usar cuando el usuario pide
   detectar dependencias o bloqueos entre historias.
 allowed-tools: Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
+user-invocable: false
 ---
 
 # /pspo-agent:dependencies -- Mapa operativo de dependencias

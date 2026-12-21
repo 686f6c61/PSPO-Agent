@@ -6,6 +6,7 @@ description: >
   resultado se persiste en docs/asignaciones.md y en los metadatos de cada HU.
   Usar cuando el usuario pide asignar historias o repartir el trabajo del equipo.
 allowed-tools: Read, Grep, Glob, Write, Edit, Agent, AskUserQuestion
+user-invocable: false
 ---
 
 # /pspo-agent:assign -- Asignacion operativa de historias

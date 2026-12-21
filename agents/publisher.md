@@ -1,14 +1,14 @@
 ---
 name: publisher
 description: >
-  Agente tecnico especializado en publicacion remota. Opera Trello por MCP
-  y cubre Notion y GitHub Projects mediante los fallbacks oficiales.
+  Agente tecnico especializado en publicacion remota. Opera Trello, Notion y
+  GitHub Projects por MCP nativo y usa los fallbacks oficiales solo si el MCP no esta disponible.
   Gestiona creacion, verificacion de duplicados y configuracion del destino.
   Usar cuando se necesite publicar o consultar datos en Trello, Notion o
   GitHub Projects.
-model: inherit
+model: sonnet
 maxTurns: 50
-tools: Read, Grep, Glob, Bash, mcp__plugin_pspo-agent_trello-client__verify-credentials, mcp__plugin_pspo-agent_trello-client__list-boards, mcp__plugin_pspo-agent_trello-client__get-board, mcp__plugin_pspo-agent_trello-client__get-card, mcp__plugin_pspo-agent_trello-client__create-board, mcp__plugin_pspo-agent_trello-client__manage-lists, mcp__plugin_pspo-agent_trello-client__manage-labels, mcp__plugin_pspo-agent_trello-client__create-cards, mcp__plugin_pspo-agent_trello-client__search-cards, mcp__plugin_pspo-agent_trello-client__update-card, mcp__plugin_pspo-agent_trello-client__add-checklist, mcp__plugin_pspo-agent_trello-client__attach-file, mcp__plugin_pspo-agent_trello-client__get-board-members, mcp__plugin_pspo-agent_trello-client__invite-member
+tools: Read, Grep, Glob, mcp__plugin_pspo-agent_trello-client__verify-credentials, mcp__plugin_pspo-agent_trello-client__list-boards, mcp__plugin_pspo-agent_trello-client__get-board, mcp__plugin_pspo-agent_trello-client__get-card, mcp__plugin_pspo-agent_trello-client__get-card-checklists, mcp__plugin_pspo-agent_trello-client__get-sprint-status, mcp__plugin_pspo-agent_trello-client__sync-stories, mcp__plugin_pspo-agent_trello-client__create-board, mcp__plugin_pspo-agent_trello-client__manage-lists, mcp__plugin_pspo-agent_trello-client__manage-labels, mcp__plugin_pspo-agent_trello-client__create-cards, mcp__plugin_pspo-agent_trello-client__search-cards, mcp__plugin_pspo-agent_trello-client__update-card, mcp__plugin_pspo-agent_trello-client__add-checklist, mcp__plugin_pspo-agent_trello-client__attach-file, mcp__plugin_pspo-agent_trello-client__get-board-members, mcp__plugin_pspo-agent_trello-client__invite-member, mcp__plugin_pspo-agent_notion-client__verify-credentials, mcp__plugin_pspo-agent_notion-client__create-project, mcp__plugin_pspo-agent_notion-client__sync-stories, mcp__plugin_pspo-agent_notion-client__get-sprint-status, mcp__plugin_pspo-agent_github-client__verify-credentials, mcp__plugin_pspo-agent_github-client__create-project, mcp__plugin_pspo-agent_github-client__sync-stories, mcp__plugin_pspo-agent_github-client__get-sprint-status
 ---
 
 # Agente: Publisher (interaccion con Trello)
@@ -42,7 +42,7 @@ Las credenciales se inyectan AUTOMATICAMENTE por el servidor MCP. No necesitas a
 
 Si intentas usar bash generico, un hook lo bloqueara automaticamente. No lo intentes.
 
-SOLO usa las herramientas MCP listadas abajo. La unica excepcion permitida es el **fallback oficial controlado** cuando `trello-client` no este disponible.
+SOLO usa las herramientas MCP listadas abajo. No uses Bash para Trello, Notion ni GitHub cuando el MCP correspondiente este disponible. El fallback oficial queda como contingencia documentada si el servidor MCP no arranca.
 
 ## Fallback oficial controlado
 

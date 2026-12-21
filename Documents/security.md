@@ -20,7 +20,7 @@
 | Riesgo | Control |
 |---|---|
 | lectura directa de `.env` | [`../hooks/scripts/warn-sensitive-read.py`](../hooks/scripts/warn-sensitive-read.py) |
-| uso directo de Trello por Bash/Fetch | [`../hooks/scripts/block-trello-bash.sh`](../hooks/scripts/block-trello-bash.sh) |
+| uso directo de Trello por Bash/Fetch | [`../hooks/scripts/block-trello-bash.py`](../hooks/scripts/block-trello-bash.py) |
 | uso de MCP sin credenciales | [`../hooks/scripts/check-env.py`](../hooks/scripts/check-env.py) |
 | fuga de API key/token en prompts | [`../hooks/scripts/block-secret-prompt-leak.py`](../hooks/scripts/block-secret-prompt-leak.py) |
 | re-preguntar credenciales válidas | [`../hooks/scripts/block-onboarding-credential-reask.py`](../hooks/scripts/block-onboarding-credential-reask.py) |

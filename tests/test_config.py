@@ -77,7 +77,7 @@ class TestPluginJson(unittest.TestCase):
         skills_dir = os.path.join(PLUGIN_ROOT, "skills")
         skill_dirs = [d for d in os.listdir(skills_dir)
                       if os.path.isdir(os.path.join(skills_dir, d))]
-        self.assertEqual(len(skill_dirs), 20)
+        self.assertEqual(len(skill_dirs), 22)
 
     def test_agent_count(self):
         agents_dir = os.path.join(PLUGIN_ROOT, "agents")
@@ -168,7 +168,9 @@ class TestMcpJson(unittest.TestCase):
     def test_trello_client_uses_python(self):
         srv = self.mcp["trello-client"]
         self.assertIn("run-mcp.cmd", srv["command"])
-        self.assertEqual(srv.get("args"), [])
+        self.assertEqual(srv.get("args"), ["trello"])
+        self.assertIn("notion-client", self.mcp)
+        self.assertIn("github-client", self.mcp)
 
     def test_plugin_mcp_file_exists(self):
         path = os.path.join(PLUGIN_ROOT, ".mcp.json")

@@ -9,10 +9,10 @@ from hook_invoke import run_hook
 
 
 PLUGIN_ROOT = os.path.join(os.path.dirname(__file__), "..")
-DRIFT_HOOK = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-autopilot-drift.sh")
-BASH_HOOK = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-trello-bash.sh")
-SKILL_HOOK = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-autopilot-skill.sh")
-AGENT_HOOK = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-autopilot-agent.sh")
+DRIFT_HOOK = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-autopilot-drift.py")
+BASH_HOOK = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-trello-bash.py")
+SKILL_HOOK = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-autopilot-skill.py")
+AGENT_HOOK = os.path.join(PLUGIN_ROOT, "hooks", "scripts", "block-autopilot-agent.py")
 ASK_HOOK = os.path.join(
     PLUGIN_ROOT, "hooks", "scripts", "block-onboarding-credential-reask.py"
 )

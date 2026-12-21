@@ -31,8 +31,8 @@ class TestSkillStructure(unittest.TestCase):
 
     def test_skill_count(self):
         skills = self._get_skill_files()
-        self.assertEqual(len(skills), 20,
-                         f"Se esperan 20 skills, hay {len(skills)}")
+        self.assertEqual(len(skills), 22,
+                         f"Se esperan 22 skills, hay {len(skills)}")
 
     def test_skill_names_unique(self):
         names = []
@@ -50,7 +50,8 @@ class TestSkillStructure(unittest.TestCase):
                     "validate", "publish", "save-docs", "update", "team",
                     "assign", "dependencies",
                     "sprint-plan", "export", "sprint-review", "analyze", "audit",
-                    "autopilot", "product-phase", "help", "pspo"}
+                    "autopilot", "product-phase", "help", "pspo",
+                    "sync", "release-notes"}
         actual = set()
         for path in self._get_skill_files():
             with open(path, encoding="utf-8") as f:
@@ -86,6 +87,8 @@ class TestSkillStructure(unittest.TestCase):
             "sprint-plan",
             "sprint-review",
             "audit",
+            "sync",
+            "release-notes",
         }
         for path in self._get_skill_files():
             with open(path, encoding="utf-8") as f:
@@ -188,15 +191,17 @@ class TestHooksStructure(unittest.TestCase):
         scripts_dir = os.path.join(PLUGIN_ROOT, "hooks", "scripts")
         if not os.path.exists(scripts_dir):
             self.skipTest("hooks/scripts/ no existe")
+        py_files = [f for f in os.listdir(scripts_dir) if f.endswith(".py")]
         sh_files = [f for f in os.listdir(scripts_dir) if f.endswith(".sh")]
-        self.assertGreater(len(sh_files), 0, "No hay scripts de hooks")
+        self.assertGreater(len(py_files), 0, "No hay scripts de hooks")
+        self.assertEqual(sh_files, [], "Los hooks activos deben ser Python nativo")
 
     def test_hook_scripts_are_executable(self):
         scripts_dir = os.path.join(PLUGIN_ROOT, "hooks", "scripts")
         if not os.path.exists(scripts_dir):
             self.skipTest("hooks/scripts/ no existe")
         for f in os.listdir(scripts_dir):
-            if f.endswith(".sh"):
+            if f.endswith(".py"):
                 path = os.path.join(scripts_dir, f)
                 self.assertTrue(os.access(path, os.X_OK),
                                 f"Script no ejecutable: {path}")

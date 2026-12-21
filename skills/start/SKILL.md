@@ -229,9 +229,10 @@ No muestres un menu general por defecto. Primero inspecciona el estado del proye
 
 1. **Si NO existe ninguna HU en `docs/historias/HU-*.md`:**
    - Este proyecto aun no ha pasado por discovery/analyze.
-   - Si el usuario ya ha pegado contenido en este mismo turno:
-     - **< 100 palabras:** ejecuta el **paso intermedio de vision** y luego `/pspo-agent:discovery`.
-     - **>= 100 palabras:** ejecuta el **paso intermedio de vision** y luego `/pspo-agent:analyze`.
+   - Si el usuario ya ha pegado contenido o ha indicado documentos en este mismo turno:
+     - **texto corto o idea hablada (< 100 palabras) y sin documento:** ejecuta el **paso intermedio de vision** y luego `/pspo-agent:discovery`.
+     - **documento, PRD, brief, email o texto >= 100 palabras:** ejecuta el **paso intermedio de vision** y luego `/pspo-agent:analyze`.
+   - No preguntes el modo si el tipo de entrada ya es evidente.
    - Si el usuario no ha pegado contenido, usa **AskUserQuestion** con estas 3 opciones:
      - **"Tengo documentacion"** (description: "Voy a pegar un PRD, brief, email o documento para analizarlo")
      - **"Quiero contarte la idea"** (description: "No tengo documento; te explico la idea y haces discovery")

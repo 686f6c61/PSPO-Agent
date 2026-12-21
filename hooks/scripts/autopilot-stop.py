@@ -23,8 +23,14 @@ def _load_guard():
     return module
 
 
+def _truthy(value: str) -> bool:
+    return value.strip().lower() in {"1", "true", "yes"}
+
+
 def _headless_enabled() -> bool:
-    if os.environ.get("PSPO_HEADLESS", "").strip() in {"1", "true", "yes"}:
+    if _truthy(os.environ.get("PSPO_HEADLESS", "")):
+        return True
+    if _truthy(os.environ.get("CLAUDE_PLUGIN_OPTION_HEADLESS", "")):
         return True
     return "--headless" in sys.argv
 

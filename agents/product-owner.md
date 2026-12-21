@@ -6,6 +6,7 @@ description: >
   criterios de aceptacion en formato Given/When/Then, y priorizacion de backlog.
   Usar cuando se necesite trabajo de producto: descubrimiento, historias, validacion.
 model: inherit
+memory: project
 maxTurns: 40
 tools: Read, Grep, Glob, Write, Edit, AskUserQuestion
 ---

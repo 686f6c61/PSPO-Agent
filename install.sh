@@ -23,7 +23,7 @@ set -euo pipefail
 
 REPO="686f6c61/PSPO-Agent"
 PLUGIN_NAME="pspo-agent"
-VERSION="3.0.0"
+VERSION="3.1.0"
 
 # -- Colores ----------------------------------------------------------------
 
@@ -40,12 +40,15 @@ error() { printf "${RED}x${NC} %s\n" "$1" >&2; }
 
 # -- Verificaciones ---------------------------------------------------------
 
-# Python 3 es necesario para el servidor MCP de Trello
-if command -v python3 &>/dev/null; then
-    PYTHON_VERSION=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')" 2>/dev/null || echo "0.0")
+# Python 3.10+ es necesario para hooks y servidores MCP
+if command -v python3 &>/dev/null && python3 -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)" >/dev/null 2>&1; then
+    PYTHON_VERSION=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
+    ok "Python ${PYTHON_VERSION} detectado"
+elif command -v python &>/dev/null && python -c "import sys; raise SystemExit(0 if sys.version_info >= (3, 10) else 1)" >/dev/null 2>&1; then
+    PYTHON_VERSION=$(python -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
     ok "Python ${PYTHON_VERSION} detectado"
 else
-    error "Python 3 no esta instalado. Es necesario para el servidor MCP."
+    error "Se necesita Python 3.10 o superior para el servidor MCP."
     error "Instala desde: https://www.python.org/downloads/"
     exit 1
 fi

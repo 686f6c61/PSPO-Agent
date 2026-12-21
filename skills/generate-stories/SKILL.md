@@ -229,13 +229,9 @@ dejes el campo vacio si ya hay contexto suficiente.
 
 ### Revision de estilo
 
-Antes de presentar las historias al usuario, pasa todo el contenido generado por el agente `culture-guardian` para revision de estilo. El agente:
-- Corrige acentos y enes (configuracion -> configuración, pequeno -> pequeño)
-- Aplica tono profesional y detallista
-- Verifica que los criterios de aceptacion son concretos y no genericos
-- Lee aprendizajes previos del proyecto de la memoria de Claude Code
-
-Solo despues de la revision de estilo se presentan las historias al usuario.
+No invoques `culture-guardian` en este micro-paso. La revision de estilo se dispara
+una sola vez en la gate de revision (`/pspo-agent:validate`) o de publicacion
+(`/pspo-agent:publish`).
 
 ### Paso 6: Persistir, revisar y encadenar
 
@@ -253,9 +249,10 @@ Este paso es OBLIGATORIO y va PRIMERO. Las historias deben estar persistidas en 
 Si estas en **modo autopilot**, NO ejecutes 6a desde aqui. Devuelve las historias
 generadas al llamador y deja que `/pspo-agent:autopilot` lance `save-docs`.
 
-#### 6b. Revision de estilo (culture-guardian)
+#### 6b. Encadenar a revision
 
-Pasa todo el contenido generado por el agente `culture-guardian`. Este paso ya se describio arriba pero se ejecuta DESPUES de guardar y ANTES de presentar.
+No invoques `culture-guardian` aqui. Encadena a `/pspo-agent:validate`, que es la
+gate unica de revision, estilo y aprobacion.
 
 #### 6c. Auditoria automatica (solo primera generacion)
 
